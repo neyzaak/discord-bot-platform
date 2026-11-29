@@ -523,33 +523,33 @@
     }));
   }
 
-  function wireManagers() {
+  function renderManagers() {
     const list = $('#managersList');
-    const addBtn = $('#addManagerBtn');
-    if (!list || !addBtn) return;
-
-    function renderManagers() {
-      if (!bot) return;
-      const managers = bot.managers || [];
-      const ownerId = bot.userId;
-      list.innerHTML = managers.length
-        ? managers.map((id) => `
-            <div class="manager-item" data-id="${esc(id)}">
-              <div class="manager-avatar">
-                <img src="https://cdn.discordapp.com/avatars/${esc(id)}/0.png?size=32" alt="" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
-              </div>
-              <div class="manager-info">
-                <span class="manager-name">User ${esc(id)}</span>
-                <span class="manager-id">${esc(id)}</span>
-              </div>
-              <div class="manager-actions">
-                ${id !== ownerId ? `<button class="btn btn-ghost btn-sm btn-remove-manager" data-id="${esc(id)}"><i class="fas fa-trash"></i> Hapus</button>` : '<span class="owner-badge">Owner</span>'}
-              </div>
+    if (!list || !bot) return;
+    const managers = bot.managers || [];
+    const ownerId = bot.userId;
+    list.innerHTML = managers.length
+      ? managers.map((id) => `
+          <div class="manager-item" data-id="${esc(id)}">
+            <div class="manager-avatar">
+              <img src="https://cdn.discordapp.com/avatars/${esc(id)}/0.png?size=32" alt="" onerror="this.src='https://cdn.discordapp.com/embed/avatars/0.png'">
             </div>
-          `).join('')
-        : '<p class="config-note">Belum ada pengelola tambahan.</p>';
-      $$('.btn-remove-manager', list).forEach((btn) => btn.addEventListener('click', () => removeManager(btn.dataset.id)));
-    }
+            <div class="manager-info">
+              <span class="manager-name">User ${esc(id)}</span>
+              <span class="manager-id">${esc(id)}</span>
+            </div>
+            <div class="manager-actions">
+              ${id !== ownerId ? `<button class="btn btn-ghost btn-sm btn-remove-manager" data-id="${esc(id)}"><i class="fas fa-trash"></i> Hapus</button>` : '<span class="owner-badge">Owner</span>'}
+            </div>
+          </div>
+        `).join('')
+      : '<p class="config-note">Belum ada pengelola tambahan.</p>';
+    $$('.btn-remove-manager', list).forEach((btn) => btn.addEventListener('click', () => removeManager(btn.dataset.id)));
+  }
+
+  function wireManagers() {
+    const addBtn = $('#addManagerBtn');
+    if (!addBtn) return;
 
     async function addManager() {
       if (!bot) return;
@@ -673,6 +673,7 @@
     updateForms();
     wireCommands();
     renderConfig();
+    renderManagers();
   }
 
   document.addEventListener('DOMContentLoaded', async () => {
