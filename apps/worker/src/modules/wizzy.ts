@@ -653,7 +653,7 @@ const commands: ModuleCommand[] = [
       const left = DAY - since;
       return ctx.reply(`⏳ Daily berikutnya dalam **${Math.floor(left / 3_600_000)}j ${Math.floor((left % 3_600_000) / 60_000)}m**.`);
     }
-    const streak = since < 2 * DAY ? Math.min(u.dailyStreak + 1, 30) : 1;
+    const streak = since < 2 * DAY ? Math.min(u.dailyStreak + 1, 9999) : 1;
     const reward = 200 + streak * 20;
     await db.update(wizzyUsers).set({ dailyStreak: streak, lastDailyAt: new Date(now), galleons: sql`${wizzyUsers.galleons} + ${reward}` }).where(eq(wizzyUsers.id, u.id));
     return ctx.reply({ embeds: [embed('🎁 Hadiah Harian', `Kamu mendapat **${fmt(reward)} ${cur(ctx)}**!\n🔥 Streak: **${streak}** hari`)] });
