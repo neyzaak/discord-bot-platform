@@ -1,9 +1,9 @@
 import { z } from 'zod';
 
-/** Modul aktif platform: F1 welcome+moderation, F2 tickets/logging/utilities/customcmd, F3 leveling/economy/webhooks, quiz, quotes (kartu kutipan), ktp. */
+/** Modul aktif platform: F1 welcome+moderation, F2 tickets/logging/utilities/customcmd, F3 leveling/economy/webhooks, quiz, quotes (kartu kutipan), ktp, chatstreak. */
 export const MODULE_NAMES = [
   'welcome', 'moderation', 'tickets', 'logging', 'utilities',
-  'customcmd', 'leveling', 'economy', 'webhooks', 'quiz', 'quotes', 'ktp', 'wizzy',
+  'customcmd', 'leveling', 'economy', 'webhooks', 'quiz', 'quotes', 'ktp', 'wizzy', 'chatstreak',
 ] as const;
 export type ModuleName = (typeof MODULE_NAMES)[number];
 
@@ -172,6 +172,10 @@ export const wizzyConfigSchema = z.object({
   covenMax: z.number().int().min(1).max(200).default(20),
 }).passthrough();
 
+export const chatStreakConfigSchema = z.object({
+  enabled: z.boolean().default(true),
+}).passthrough();
+
 export const moduleSchemas = {
   welcome: welcomeConfigSchema,
   moderation: moderationConfigSchema,
@@ -186,6 +190,7 @@ export const moduleSchemas = {
   quotes: quotesConfigSchema,
   ktp: z.object({}).passthrough().optional(),
   wizzy: wizzyConfigSchema,
+  chatstreak: chatStreakConfigSchema,
 } satisfies Record<ModuleName, z.ZodTypeAny>;
 
 /** Bentuk `bot_configs.data` untuk satu guild. */
@@ -203,6 +208,7 @@ export const guildConfigSchema = z.object({
   quotes: quotesConfigSchema.optional(),
   ktp: z.object({}).passthrough().optional(),
   wizzy: wizzyConfigSchema.optional(),
+  chatstreak: chatStreakConfigSchema.optional(),
 });
 
 /** Bentuk `bot_configs.data` level bot (guild ''). */

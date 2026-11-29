@@ -636,7 +636,6 @@ const commands: ModuleCommand[] = [
       { name: 'Koleksi', value: `🐉 ${owned.length} makhluk`, inline: true },
       { name: 'Battle', value: `${u.wins}M / ${u.losses}K • ${u.rankPoints} RP`, inline: true },
       { name: 'Dex', value: `📖 ${new Set(owned.map((c) => c.creatureId)).size}/${CREATURES.length}`, inline: true },
-      { name: 'Streak Daily', value: `🔥 ${u.dailyStreak}`, inline: true },
       { name: 'Wand', value: wand ? `${wand.emoji} ${wand.name}` : '—', inline: true },
       { name: 'Dungeon', value: `Lantai ${u.dungeonFloor}`, inline: true },
       { name: 'Coven', value: cov ? cov.c.name : '—', inline: true },
@@ -653,10 +652,9 @@ const commands: ModuleCommand[] = [
       const left = DAY - since;
       return ctx.reply(`⏳ Daily berikutnya dalam **${Math.floor(left / 3_600_000)}j ${Math.floor((left % 3_600_000) / 60_000)}m**.`);
     }
-    const streak = since < 2 * DAY ? Math.min(u.dailyStreak + 1, 9999) : 1;
-    const reward = 200 + streak * 20;
-    await db.update(wizzyUsers).set({ dailyStreak: streak, lastDailyAt: new Date(now), galleons: sql`${wizzyUsers.galleons} + ${reward}` }).where(eq(wizzyUsers.id, u.id));
-    return ctx.reply({ embeds: [embed('🎁 Hadiah Harian', `Kamu mendapat **${fmt(reward)} ${cur(ctx)}**!\n🔥 Streak: **${streak}** hari`)] });
+    const reward = 200;
+    await db.update(wizzyUsers).set({ lastDailyAt: new Date(now), galleons: sql`${wizzyUsers.galleons} + ${reward}` }).where(eq(wizzyUsers.id, u.id));
+    return ctx.reply({ embeds: [embed('🎁 Hadiah Harian', `Kamu mendapat **${fmt(reward)} ${cur(ctx)}**!`)] });
   }),
 
   cmd('cash', 'Cek saldo', async (ctx) => {

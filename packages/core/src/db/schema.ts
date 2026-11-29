@@ -83,9 +83,11 @@ export const guildMembers = pgTable('guild_members', {
   level: integer('level').notNull().default(0),
   balance: integer('balance').notNull().default(0),
   quizScore: integer('quiz_score').notNull().default(0),
+  chatStreak: integer('chat_streak').notNull().default(0),
   lastXpAt: timestamp('last_xp_at', { withTimezone: true }),
   lastDailyAt: timestamp('last_daily_at', { withTimezone: true }),
   lastWorkAt: timestamp('last_work_at', { withTimezone: true }),
+  lastChatAt: timestamp('last_chat_at', { withTimezone: true }),
   createdAt: timestamp('created_at', { withTimezone: true }).notNull().defaultNow(),
 }, (t) => [uniqueIndex('guild_members_uq').on(t.botId, t.discordGuildId, t.discordUserId)]);
 

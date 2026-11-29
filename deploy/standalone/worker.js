@@ -40328,32 +40328,32 @@ var require_v10 = __commonJS({
       GatewayCloseCodes2[GatewayCloseCodes2["InvalidIntents"] = 4013] = "InvalidIntents";
       GatewayCloseCodes2[GatewayCloseCodes2["DisallowedIntents"] = 4014] = "DisallowedIntents";
     })(GatewayCloseCodes || (exports2.GatewayCloseCodes = GatewayCloseCodes = {}));
-    var GatewayIntentBits14;
-    (function(GatewayIntentBits15) {
-      GatewayIntentBits15[GatewayIntentBits15["Guilds"] = 1] = "Guilds";
-      GatewayIntentBits15[GatewayIntentBits15["GuildMembers"] = 2] = "GuildMembers";
-      GatewayIntentBits15[GatewayIntentBits15["GuildModeration"] = 4] = "GuildModeration";
-      GatewayIntentBits15[GatewayIntentBits15["GuildBans"] = 4] = "GuildBans";
-      GatewayIntentBits15[GatewayIntentBits15["GuildExpressions"] = 8] = "GuildExpressions";
-      GatewayIntentBits15[GatewayIntentBits15["GuildEmojisAndStickers"] = 8] = "GuildEmojisAndStickers";
-      GatewayIntentBits15[GatewayIntentBits15["GuildIntegrations"] = 16] = "GuildIntegrations";
-      GatewayIntentBits15[GatewayIntentBits15["GuildWebhooks"] = 32] = "GuildWebhooks";
-      GatewayIntentBits15[GatewayIntentBits15["GuildInvites"] = 64] = "GuildInvites";
-      GatewayIntentBits15[GatewayIntentBits15["GuildVoiceStates"] = 128] = "GuildVoiceStates";
-      GatewayIntentBits15[GatewayIntentBits15["GuildPresences"] = 256] = "GuildPresences";
-      GatewayIntentBits15[GatewayIntentBits15["GuildMessages"] = 512] = "GuildMessages";
-      GatewayIntentBits15[GatewayIntentBits15["GuildMessageReactions"] = 1024] = "GuildMessageReactions";
-      GatewayIntentBits15[GatewayIntentBits15["GuildMessageTyping"] = 2048] = "GuildMessageTyping";
-      GatewayIntentBits15[GatewayIntentBits15["DirectMessages"] = 4096] = "DirectMessages";
-      GatewayIntentBits15[GatewayIntentBits15["DirectMessageReactions"] = 8192] = "DirectMessageReactions";
-      GatewayIntentBits15[GatewayIntentBits15["DirectMessageTyping"] = 16384] = "DirectMessageTyping";
-      GatewayIntentBits15[GatewayIntentBits15["MessageContent"] = 32768] = "MessageContent";
-      GatewayIntentBits15[GatewayIntentBits15["GuildScheduledEvents"] = 65536] = "GuildScheduledEvents";
-      GatewayIntentBits15[GatewayIntentBits15["AutoModerationConfiguration"] = 1048576] = "AutoModerationConfiguration";
-      GatewayIntentBits15[GatewayIntentBits15["AutoModerationExecution"] = 2097152] = "AutoModerationExecution";
-      GatewayIntentBits15[GatewayIntentBits15["GuildMessagePolls"] = 16777216] = "GuildMessagePolls";
-      GatewayIntentBits15[GatewayIntentBits15["DirectMessagePolls"] = 33554432] = "DirectMessagePolls";
-    })(GatewayIntentBits14 || (exports2.GatewayIntentBits = GatewayIntentBits14 = {}));
+    var GatewayIntentBits15;
+    (function(GatewayIntentBits16) {
+      GatewayIntentBits16[GatewayIntentBits16["Guilds"] = 1] = "Guilds";
+      GatewayIntentBits16[GatewayIntentBits16["GuildMembers"] = 2] = "GuildMembers";
+      GatewayIntentBits16[GatewayIntentBits16["GuildModeration"] = 4] = "GuildModeration";
+      GatewayIntentBits16[GatewayIntentBits16["GuildBans"] = 4] = "GuildBans";
+      GatewayIntentBits16[GatewayIntentBits16["GuildExpressions"] = 8] = "GuildExpressions";
+      GatewayIntentBits16[GatewayIntentBits16["GuildEmojisAndStickers"] = 8] = "GuildEmojisAndStickers";
+      GatewayIntentBits16[GatewayIntentBits16["GuildIntegrations"] = 16] = "GuildIntegrations";
+      GatewayIntentBits16[GatewayIntentBits16["GuildWebhooks"] = 32] = "GuildWebhooks";
+      GatewayIntentBits16[GatewayIntentBits16["GuildInvites"] = 64] = "GuildInvites";
+      GatewayIntentBits16[GatewayIntentBits16["GuildVoiceStates"] = 128] = "GuildVoiceStates";
+      GatewayIntentBits16[GatewayIntentBits16["GuildPresences"] = 256] = "GuildPresences";
+      GatewayIntentBits16[GatewayIntentBits16["GuildMessages"] = 512] = "GuildMessages";
+      GatewayIntentBits16[GatewayIntentBits16["GuildMessageReactions"] = 1024] = "GuildMessageReactions";
+      GatewayIntentBits16[GatewayIntentBits16["GuildMessageTyping"] = 2048] = "GuildMessageTyping";
+      GatewayIntentBits16[GatewayIntentBits16["DirectMessages"] = 4096] = "DirectMessages";
+      GatewayIntentBits16[GatewayIntentBits16["DirectMessageReactions"] = 8192] = "DirectMessageReactions";
+      GatewayIntentBits16[GatewayIntentBits16["DirectMessageTyping"] = 16384] = "DirectMessageTyping";
+      GatewayIntentBits16[GatewayIntentBits16["MessageContent"] = 32768] = "MessageContent";
+      GatewayIntentBits16[GatewayIntentBits16["GuildScheduledEvents"] = 65536] = "GuildScheduledEvents";
+      GatewayIntentBits16[GatewayIntentBits16["AutoModerationConfiguration"] = 1048576] = "AutoModerationConfiguration";
+      GatewayIntentBits16[GatewayIntentBits16["AutoModerationExecution"] = 2097152] = "AutoModerationExecution";
+      GatewayIntentBits16[GatewayIntentBits16["GuildMessagePolls"] = 16777216] = "GuildMessagePolls";
+      GatewayIntentBits16[GatewayIntentBits16["DirectMessagePolls"] = 33554432] = "DirectMessagePolls";
+    })(GatewayIntentBits15 || (exports2.GatewayIntentBits = GatewayIntentBits15 = {}));
     var GatewayCapabilityBits;
     (function(GatewayCapabilityBits2) {
       GatewayCapabilityBits2[GatewayCapabilityBits2["ChannelObfuscation"] = 32768] = "ChannelObfuscation";
@@ -64214,7 +64214,7 @@ var require_dist9 = __commonJS({
       SlashCommandAssertions: () => Assertions_exports10,
       SlashCommandAttachmentOption: () => SlashCommandAttachmentOption,
       SlashCommandBooleanOption: () => SlashCommandBooleanOption,
-      SlashCommandBuilder: () => SlashCommandBuilder10,
+      SlashCommandBuilder: () => SlashCommandBuilder11,
       SlashCommandChannelOption: () => SlashCommandChannelOption,
       SlashCommandIntegerOption: () => SlashCommandIntegerOption,
       SlashCommandMentionableOption: () => SlashCommandMentionableOption,
@@ -68520,7 +68520,7 @@ var require_dist9 = __commonJS({
         return this;
       }
     };
-    var SlashCommandBuilder10 = class {
+    var SlashCommandBuilder11 = class {
       /**
        * The name of this command.
        */
@@ -68573,10 +68573,10 @@ var require_dist9 = __commonJS({
        */
       nsfw = void 0;
     };
-    __name(SlashCommandBuilder10, "SlashCommandBuilder");
-    SlashCommandBuilder10 = __decorateClass([
+    __name(SlashCommandBuilder11, "SlashCommandBuilder");
+    SlashCommandBuilder11 = __decorateClass([
       (0, import_ts_mixer6.mix)(SharedSlashCommandOptions, SharedNameAndDescription, SharedSlashCommandSubcommands, SharedSlashCommand)
-    ], SlashCommandBuilder10);
+    ], SlashCommandBuilder11);
     var Assertions_exports11 = {};
     __export2(Assertions_exports11, {
       contextsPredicate: () => contextsPredicate2,
@@ -86952,7 +86952,7 @@ var require_WebSocketShard = __commonJS({
     var EventEmitter = __require("node:events");
     var process2 = __require("node:process");
     var { setTimeout: setTimeout2, clearTimeout: clearTimeout2 } = __require("node:timers");
-    var { GatewayIntentBits: GatewayIntentBits14 } = require_v106();
+    var { GatewayIntentBits: GatewayIntentBits15 } = require_v106();
     var Status2 = require_Status();
     var WebSocketShardEvents = require_WebSocketShardEvents();
     var deprecationEmittedForImportant = false;
@@ -87039,7 +87039,7 @@ var require_WebSocketShard = __commonJS({
           this.emit(WebSocketShardEvents.AllReady);
           return;
         }
-        const hasGuildsIntent = this.manager.client.options.intents.has(GatewayIntentBits14.Guilds);
+        const hasGuildsIntent = this.manager.client.options.intents.has(GatewayIntentBits15.Guilds);
         const { waitGuildTimeout } = this.manager.client.options;
         this.readyTimeout = setTimeout2(
           () => {
@@ -94646,7 +94646,7 @@ var require_Widget = __commonJS({
 var require_IntentsBitField = __commonJS({
   "node_modules/.pnpm/discord.js@14.28.1/node_modules/discord.js/src/util/IntentsBitField.js"(exports2, module2) {
     "use strict";
-    var { GatewayIntentBits: GatewayIntentBits14 } = require_v106();
+    var { GatewayIntentBits: GatewayIntentBits15 } = require_v106();
     var BitField = require_BitField();
     var IntentsBitField2 = class extends BitField {
       /**
@@ -94654,7 +94654,7 @@ var require_IntentsBitField = __commonJS({
        * @type {GatewayIntentBits}
        * @memberof IntentsBitField
        */
-      static Flags = GatewayIntentBits14;
+      static Flags = GatewayIntentBits15;
     };
     module2.exports = IntentsBitField2;
   }
@@ -104196,7 +104196,8 @@ var MODULE_NAMES = [
   "quiz",
   "quotes",
   "ktp",
-  "wizzy"
+  "wizzy",
+  "chatstreak"
 ];
 var snowflakeOrEmpty = external_exports.string().regex(/^(\d{5,25})?$/, "harus ID Discord (angka) atau kosong");
 var welcomeConfigSchema = external_exports.object({
@@ -104364,6 +104365,9 @@ var wizzyConfigSchema = external_exports.object({
   covenCost: external_exports.number().int().min(0).max(1e6).default(5e3),
   covenMax: external_exports.number().int().min(1).max(200).default(20)
 }).passthrough();
+var chatStreakConfigSchema = external_exports.object({
+  enabled: external_exports.boolean().default(true)
+}).passthrough();
 var moduleSchemas = {
   welcome: welcomeConfigSchema,
   moderation: moderationConfigSchema,
@@ -104377,7 +104381,8 @@ var moduleSchemas = {
   quiz: quizConfigSchema,
   quotes: quotesConfigSchema,
   ktp: external_exports.object({}).passthrough().optional(),
-  wizzy: wizzyConfigSchema
+  wizzy: wizzyConfigSchema,
+  chatstreak: chatStreakConfigSchema
 };
 var guildConfigSchema = external_exports.object({
   welcome: welcomeConfigSchema.optional(),
@@ -104392,7 +104397,8 @@ var guildConfigSchema = external_exports.object({
   quiz: quizConfigSchema.optional(),
   quotes: quotesConfigSchema.optional(),
   ktp: external_exports.object({}).passthrough().optional(),
-  wizzy: wizzyConfigSchema.optional()
+  wizzy: wizzyConfigSchema.optional(),
+  chatstreak: chatStreakConfigSchema.optional()
 });
 var botLevelConfigSchema = external_exports.object({
   modules: external_exports.array(external_exports.enum(MODULE_NAMES)).default([])
@@ -108005,9 +108011,11 @@ var guildMembers = pgTable("guild_members", {
   level: integer("level").notNull().default(0),
   balance: integer("balance").notNull().default(0),
   quizScore: integer("quiz_score").notNull().default(0),
+  chatStreak: integer("chat_streak").notNull().default(0),
   lastXpAt: timestamp("last_xp_at", { withTimezone: true }),
   lastDailyAt: timestamp("last_daily_at", { withTimezone: true }),
   lastWorkAt: timestamp("last_work_at", { withTimezone: true }),
+  lastChatAt: timestamp("last_chat_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (t) => [uniqueIndex("guild_members_uq").on(t.botId, t.discordGuildId, t.discordUserId)]);
 var wizzyUsers = pgTable("wizzy_users", {
@@ -108095,7 +108103,18 @@ var webhooks = pgTable("webhooks", {
 });
 
 // packages/core/src/db/client.ts
-var pool = new Pool({ connectionString: env.DATABASE_URL, max: 10 });
+function databaseUrl(raw) {
+  if (!process.env.VERCEL) return raw;
+  try {
+    const url = new URL(raw);
+    if (url.hostname.endsWith(".pooler.supabase.com") && url.port === "5432") url.port = "6543";
+    return url.toString();
+  } catch {
+    return raw;
+  }
+}
+var serverless = Boolean(process.env.VERCEL);
+var pool = new Pool({ connectionString: databaseUrl(env.DATABASE_URL), max: serverless ? 2 : 10 });
 var db = drizzle(pool, { schema: schema_exports });
 
 // packages/core/src/errors.ts
@@ -108111,13 +108130,100 @@ async function recordError(botId, err) {
 }
 
 // apps/worker/src/runner.ts
-var import_discord13 = __toESM(require_src2(), 1);
+var import_discord14 = __toESM(require_src2(), 1);
+
+// apps/worker/src/modules/chatstreak.ts
+var import_discord = __toESM(require_src2(), 1);
+var ACCENT = 16766720;
+var DAY_MS = 24 * 3600 * 1e3;
+var TARGET_BOT_NAME = "Bot Geng Sulawesi";
+var memberKey = (botId, guildId, userId) => and(eq(guildMembers.botId, botId), eq(guildMembers.discordGuildId, guildId), eq(guildMembers.discordUserId, userId));
+async function getBotName(botId) {
+  const [row] = await db.select({ name: bots.name }).from(bots).where(eq(bots.id, botId));
+  return row?.name ?? null;
+}
+async function onChat(ctx, message) {
+  if (message.author.bot) return;
+  const botName = await getBotName(ctx.botId);
+  if (botName !== TARGET_BOT_NAME) return;
+  const now = Date.now();
+  const [row] = await db.select().from(guildMembers).where(memberKey(ctx.botId, message.guild.id, message.author.id));
+  const lastChat = row?.lastChatAt?.getTime() ?? 0;
+  if (now - lastChat < DAY_MS) {
+    await db.update(guildMembers).set({ lastChatAt: new Date(now) }).where(memberKey(ctx.botId, message.guild.id, message.author.id));
+    return;
+  }
+  const since = lastChat ? now - lastChat : DAY_MS;
+  const streak2 = since < 2 * DAY_MS ? Math.min((row?.chatStreak ?? 0) + 1, 9999) : 1;
+  await db.insert(guildMembers).values({ botId: ctx.botId, discordGuildId: message.guild.id, discordUserId: message.author.id, chatStreak: streak2, lastChatAt: new Date(now) }).onConflictDoUpdate({
+    target: [guildMembers.botId, guildMembers.discordGuildId, guildMembers.discordUserId],
+    set: { chatStreak: streak2, lastChatAt: new Date(now) }
+  });
+}
+async function streakEmbed(botId, guildId, targetUserId, targetTag) {
+  const [row] = await db.select().from(guildMembers).where(memberKey(botId, guildId, targetUserId));
+  const streak2 = row?.chatStreak ?? 0;
+  const lastChat = row?.lastChatAt ? `<t:${Math.floor(row.lastChatAt.getTime() / 1e3)}:R>` : "Belum pernah";
+  return {
+    title: `\u{1F525} Chat Streak ${targetTag}`,
+    color: ACCENT,
+    fields: [
+      { name: "Streak Saat Ini", value: `**${streak2}** / 9999 hari`, inline: true },
+      { name: "Terakhir Chat", value: lastChat, inline: true }
+    ],
+    footer: { text: "Chat setiap hari untuk mempertahankan streak!" }
+  };
+}
+var streak = {
+  name: "chatstreak",
+  description: "Lihat streak chat harian kamu / user lain",
+  args: [{ name: "user", type: "user" }],
+  buildSlash: () => new import_discord.SlashCommandBuilder().setName("chatstreak").setDescription("Lihat streak chat harian").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
+  async execute(ctx, args) {
+    if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
+    const target = args.user?.user ?? ctx.user;
+    await ctx.reply({ embeds: [await streakEmbed(ctx.botId, ctx.guild.id, target.id, target.tag)] });
+  }
+};
+var streakLeaderboard = {
+  name: "chatleaderboard",
+  description: "Top 10 streak chat server",
+  args: [],
+  buildSlash: () => new import_discord.SlashCommandBuilder().setName("chatleaderboard").setDescription("Top 10 streak chat server").toJSON(),
+  async execute(ctx) {
+    if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
+    const botName = await getBotName(ctx.botId);
+    if (botName !== TARGET_BOT_NAME) return ctx.reply("\u274C Fitur ini hanya untuk Bot Geng Sulawesi.");
+    const rows = await db.select().from(guildMembers).where(and(eq(guildMembers.botId, ctx.botId), eq(guildMembers.discordGuildId, ctx.guild.id))).orderBy(desc(guildMembers.chatStreak)).limit(10);
+    if (rows.length === 0) return ctx.reply("Belum ada data streak chat. Chat dulu! \u{1F4AC}");
+    const lines = rows.map((r, i) => {
+      const medal = i === 0 ? "\u{1F947}" : i === 1 ? "\u{1F948}" : i === 2 ? "\u{1F949}" : `**${i + 1}.**`;
+      return `${medal} <@${r.discordUserId}> \u2014 \u{1F525} **${r.chatStreak}** hari`;
+    });
+    await ctx.reply({
+      embeds: [{
+        title: "\u{1F3C6} Leaderboard Chat Streak",
+        description: lines.join("\n"),
+        color: ACCENT,
+        footer: { text: "Hanya untuk Bot Geng Sulawesi" }
+      }]
+    });
+  }
+};
+var chatStreakModule = {
+  name: "chatstreak",
+  intents: [import_discord.GatewayIntentBits.Guilds, import_discord.GatewayIntentBits.GuildMessages],
+  commands: [streak, streakLeaderboard],
+  async onMessage(ctx, message) {
+    await onChat(ctx, message);
+  }
+};
 
 // apps/worker/src/modules/customcmd.ts
-var import_discord = __toESM(require_src2(), 1);
+var import_discord2 = __toESM(require_src2(), 1);
 var customcmdModule = {
   name: "customcmd",
-  intents: [import_discord.GatewayIntentBits.Guilds, import_discord.GatewayIntentBits.GuildMessages],
+  intents: [import_discord2.GatewayIntentBits.Guilds, import_discord2.GatewayIntentBits.GuildMessages],
   commands: [],
   // prefix-only, sesuai PRD "command teks kustom"
   async onPrefixCommand(ctx, name) {
@@ -108132,8 +108238,8 @@ var customcmdModule = {
 };
 
 // apps/worker/src/modules/economy.ts
-var import_discord2 = __toESM(require_src2(), 1);
-var ACCENT = 16705372;
+var import_discord3 = __toESM(require_src2(), 1);
+var ACCENT2 = 16705372;
 var MAX_TRANSFER = 1e5;
 var cfg = (c) => c;
 var uq = (botId, guildId, userId) => and(eq(guildMembers.botId, botId), eq(guildMembers.discordGuildId, guildId), eq(guildMembers.discordUserId, userId));
@@ -108156,7 +108262,7 @@ var balance = {
   name: "balance",
   description: "Cek dompet",
   args: [{ name: "user", type: "user" }],
-  buildSlash: () => new import_discord2.SlashCommandBuilder().setName("balance").setDescription("Cek dompet").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
+  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("balance").setDescription("Cek dompet").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
     const target = args.user?.user ?? ctx.user;
@@ -108168,7 +108274,7 @@ var daily = {
   name: "daily",
   description: "Klaim hadiah harian",
   args: [],
-  buildSlash: () => new import_discord2.SlashCommandBuilder().setName("daily").setDescription("Klaim hadiah harian").toJSON(),
+  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("daily").setDescription("Klaim hadiah harian").toJSON(),
   async execute(ctx) {
     if (!ctx.guild || !ctx.member) return ctx.reply("\u274C Hanya di server.");
     const config2 = cfg(ctx.config);
@@ -108190,7 +108296,7 @@ var work = {
   name: "work",
   description: "Bekerja untuk koin",
   args: [],
-  buildSlash: () => new import_discord2.SlashCommandBuilder().setName("work").setDescription("Bekerja untuk koin").toJSON(),
+  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("work").setDescription("Bekerja untuk koin").toJSON(),
   async execute(ctx) {
     if (!ctx.guild || !ctx.member) return ctx.reply("\u274C Hanya di server.");
     const config2 = cfg(ctx.config);
@@ -108214,7 +108320,7 @@ var transfer = {
   name: "transfer",
   description: "Transfer koin ke user lain",
   args: [{ name: "user", type: "user" }, { name: "amount", type: "int" }],
-  buildSlash: () => new import_discord2.SlashCommandBuilder().setName("transfer").setDescription("Transfer koin").addUserOption((o) => o.setName("user").setDescription("Penerima").setRequired(true)).addIntegerOption((o) => o.setName("amount").setDescription("Jumlah (maks 100.000)").setMinValue(1).setMaxValue(MAX_TRANSFER).setRequired(true)).toJSON(),
+  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("transfer").setDescription("Transfer koin").addUserOption((o) => o.setName("user").setDescription("Penerima").setRequired(true)).addIntegerOption((o) => o.setName("amount").setDescription("Jumlah (maks 100.000)").setMinValue(1).setMaxValue(MAX_TRANSFER).setRequired(true)).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply("\u274C Hanya di server.");
     const config2 = cfg(ctx.config);
@@ -108235,19 +108341,19 @@ var shop = {
   name: "shop",
   description: "Lihat toko",
   args: [],
-  buildSlash: () => new import_discord2.SlashCommandBuilder().setName("shop").setDescription("Lihat toko").toJSON(),
+  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("shop").setDescription("Lihat toko").toJSON(),
   async execute(ctx) {
     const items = cfg(ctx.config).shop ?? [];
     if (items.length === 0) return ctx.reply("\u{1F6D2} Toko masih kosong. Atur di dashboard.");
     const lines = items.map((it, i) => `**${i + 1}.** ${it.name} \u2014 ${fmt(it.price, cfg(ctx.config).currencyName ?? "koin")} -> <@&${it.roleId}>`);
-    await ctx.reply({ embeds: [{ title: "\u{1F6D2} Toko", description: lines.join("\n"), color: ACCENT, footer: { text: "Beli: /buy <nomor atau nama>" } }] });
+    await ctx.reply({ embeds: [{ title: "\u{1F6D2} Toko", description: lines.join("\n"), color: ACCENT2, footer: { text: "Beli: /buy <nomor atau nama>" } }] });
   }
 };
 var buy = {
   name: "buy",
   description: "Beli item dari toko",
   args: [{ name: "item", type: "string", rest: true }],
-  buildSlash: () => new import_discord2.SlashCommandBuilder().setName("buy").setDescription("Beli item toko").addStringOption((o) => o.setName("item").setDescription("Nomor atau nama item").setRequired(true).setMaxLength(32)).toJSON(),
+  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("buy").setDescription("Beli item toko").addStringOption((o) => o.setName("item").setDescription("Nomor atau nama item").setRequired(true).setMaxLength(32)).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply("\u274C Hanya di server.");
     const config2 = cfg(ctx.config);
@@ -108271,12 +108377,12 @@ var buy = {
 };
 var economyModule = {
   name: "economy",
-  intents: [import_discord2.GatewayIntentBits.Guilds, import_discord2.GatewayIntentBits.GuildMessages],
+  intents: [import_discord3.GatewayIntentBits.Guilds, import_discord3.GatewayIntentBits.GuildMessages],
   commands: [balance, daily, work, transfer, shop, buy]
 };
 
 // apps/worker/src/modules/ktp.ts
-var import_discord3 = __toESM(require_src2(), 1);
+var import_discord4 = __toESM(require_src2(), 1);
 var canvasMod = null;
 try {
   canvasMod = __require("@napi-rs/canvas");
@@ -108499,7 +108605,7 @@ async function sendKtp(ctx, guildName, targetUser, targetId, data) {
   if (canvasMod) {
     try {
       const buffer = await renderKtp(targetUser, guildName, data);
-      return ctx.reply({ files: [new import_discord3.AttachmentBuilder(buffer, { name: "ktp.png" })] });
+      return ctx.reply({ files: [new import_discord4.AttachmentBuilder(buffer, { name: "ktp.png" })] });
     } catch (e) {
       await recordError(ctx.botId, e);
     }
@@ -108585,7 +108691,7 @@ var ktpSet = {
     { name: "pekerjaan", type: "string" },
     { name: "status", type: "string" }
   ],
-  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("ktpset").setDescription("Isi data KTP kamu (bisa beberapa field sekaligus)").addStringOption((o) => o.setName("nama").setDescription("Nama lengkap")).addStringOption((o) => o.setName("tempat").setDescription("Tempat lahir")).addStringOption((o) => o.setName("tgllahir").setDescription("Tanggal lahir, cth: 18 Agustus 2010")).addStringOption((o) => o.setName("gender").setDescription("Jenis kelamin").addChoices(...GENDERS)).addStringOption((o) => o.setName("kota").setDescription("Kota/Kabupaten")).addStringOption((o) => o.setName("agama").setDescription("Agama").addChoices(...AGAMAS)).addStringOption((o) => o.setName("pekerjaan").setDescription("Pekerjaan")).addStringOption((o) => o.setName("status").setDescription("Status, cth: Jomblo")).toJSON(),
+  buildSlash: () => new import_discord4.SlashCommandBuilder().setName("ktpset").setDescription("Isi data KTP kamu (bisa beberapa field sekaligus)").addStringOption((o) => o.setName("nama").setDescription("Nama lengkap")).addStringOption((o) => o.setName("tempat").setDescription("Tempat lahir")).addStringOption((o) => o.setName("tgllahir").setDescription("Tanggal lahir, cth: 18 Agustus 2010")).addStringOption((o) => o.setName("gender").setDescription("Jenis kelamin").addChoices(...GENDERS)).addStringOption((o) => o.setName("kota").setDescription("Kota/Kabupaten")).addStringOption((o) => o.setName("agama").setDescription("Agama").addChoices(...AGAMAS)).addStringOption((o) => o.setName("pekerjaan").setDescription("Pekerjaan")).addStringOption((o) => o.setName("status").setDescription("Status, cth: Jomblo")).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild || !ctx.user) return ctx.reply("\u274C Hanya di server.");
     const patch = {};
@@ -108619,7 +108725,7 @@ var ktpView = {
   defer: true,
   publicReply: true,
   args: [{ name: "user", type: "user" }],
-  buildSlash: () => new import_discord3.SlashCommandBuilder().setName("ktp").setDescription("Lihat KTP").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
+  buildSlash: () => new import_discord4.SlashCommandBuilder().setName("ktp").setDescription("Lihat KTP").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild || !ctx.user) return ctx.reply("\u274C Hanya di server.");
     const targetMember = args.user;
@@ -108631,17 +108737,17 @@ var ktpView = {
 };
 var ktpModule = {
   name: "ktp",
-  intents: [import_discord3.GatewayIntentBits.Guilds],
+  intents: [import_discord4.GatewayIntentBits.Guilds],
   commands: [ktpView, ktpSet]
 };
 
 // apps/worker/src/modules/leveling.ts
-var import_discord4 = __toESM(require_src2(), 1);
-var ACCENT2 = 5763719;
+var import_discord5 = __toESM(require_src2(), 1);
+var ACCENT3 = 5763719;
 var xpForLevel = (level) => 100 * level * level;
 var levelForXp = (xp) => Math.floor(Math.sqrt(xp / 100));
 var cfg2 = (c) => c;
-var memberKey = (botId, guildId, userId) => and(eq(guildMembers.botId, botId), eq(guildMembers.discordGuildId, guildId), eq(guildMembers.discordUserId, userId));
+var memberKey2 = (botId, guildId, userId) => and(eq(guildMembers.botId, botId), eq(guildMembers.discordGuildId, guildId), eq(guildMembers.discordUserId, userId));
 async function grantLevelUp(ctx, member, newLevel) {
   const config2 = cfg2(ctx.config);
   for (const r of config2.roleRewards ?? []) {
@@ -108667,7 +108773,7 @@ async function addXp(ctx, message) {
   const fresh = await redis.set(cdKey, "1", "EX", Math.max(1, config2.cooldownSec ?? 60), "NX").catch(() => "OK");
   if (fresh !== "OK") return;
   const gain = config2.xpMin + Math.floor(Math.random() * Math.max(1, (config2.xpMax ?? config2.xpMin) - config2.xpMin + 1));
-  const [row] = await db.select().from(guildMembers).where(memberKey(ctx.botId, message.guild.id, member.id));
+  const [row] = await db.select().from(guildMembers).where(memberKey2(ctx.botId, message.guild.id, member.id));
   const newXp = (row?.xp ?? 0) + gain;
   const newLevel = levelForXp(newXp);
   await db.insert(guildMembers).values({ botId: ctx.botId, discordGuildId: message.guild.id, discordUserId: member.id, xp: newXp, level: newLevel, lastXpAt: /* @__PURE__ */ new Date() }).onConflictDoUpdate({
@@ -108677,7 +108783,7 @@ async function addXp(ctx, message) {
   if (newLevel > (row?.level ?? 0)) await grantLevelUp(ctx, member, newLevel);
 }
 async function rankEmbed(botId, guildId, targetUserId, targetTag) {
-  const [row] = await db.select().from(guildMembers).where(memberKey(botId, guildId, targetUserId));
+  const [row] = await db.select().from(guildMembers).where(memberKey2(botId, guildId, targetUserId));
   const xp = row?.xp ?? 0;
   const level = levelForXp(xp);
   const cur2 = xpForLevel(level);
@@ -108686,7 +108792,7 @@ async function rankEmbed(botId, guildId, targetUserId, targetTag) {
   const bar = "\u2588".repeat(Math.max(0, Math.min(10, filled))) + "\u2591".repeat(10 - Math.max(0, Math.min(10, filled)));
   return {
     title: `\u{1F4CA} Rank ${targetTag}`,
-    color: ACCENT2,
+    color: ACCENT3,
     fields: [
       { name: "Level", value: String(level), inline: true },
       { name: "XP", value: `${xp} / ${next}`, inline: true },
@@ -108698,7 +108804,7 @@ var rank = {
   name: "rank",
   description: "Lihat rank XP kamu / user lain",
   args: [{ name: "user", type: "user" }],
-  buildSlash: () => new import_discord4.SlashCommandBuilder().setName("rank").setDescription("Lihat rank XP").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
+  buildSlash: () => new import_discord5.SlashCommandBuilder().setName("rank").setDescription("Lihat rank XP").addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)")).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
     const target = args.user?.user ?? ctx.user;
@@ -108709,18 +108815,18 @@ var leaderboard = {
   name: "leaderboard",
   description: "Top 10 XP server",
   args: [],
-  buildSlash: () => new import_discord4.SlashCommandBuilder().setName("leaderboard").setDescription("Top 10 XP server").toJSON(),
+  buildSlash: () => new import_discord5.SlashCommandBuilder().setName("leaderboard").setDescription("Top 10 XP server").toJSON(),
   async execute(ctx) {
     if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
     const rows = await db.select().from(guildMembers).where(and(eq(guildMembers.botId, ctx.botId), eq(guildMembers.discordGuildId, ctx.guild.id))).orderBy(desc(guildMembers.xp)).limit(10);
     if (rows.length === 0) return ctx.reply("Belum ada data XP. Chat dulu! \u{1F4AC}");
     const lines = rows.map((r, i) => `**${i + 1}.** <@${r.discordUserId}> \u2014 Lv ${r.level} (${r.xp} XP)`);
-    await ctx.reply({ embeds: [{ title: "\u{1F3C6} Leaderboard XP", description: lines.join("\n"), color: ACCENT2 }] });
+    await ctx.reply({ embeds: [{ title: "\u{1F3C6} Leaderboard XP", description: lines.join("\n"), color: ACCENT3 }] });
   }
 };
 var levelingModule = {
   name: "leveling",
-  intents: [import_discord4.GatewayIntentBits.Guilds, import_discord4.GatewayIntentBits.GuildMessages],
+  intents: [import_discord5.GatewayIntentBits.Guilds, import_discord5.GatewayIntentBits.GuildMessages],
   commands: [rank, leaderboard],
   async onMessage(ctx, message) {
     await addXp(ctx, message);
@@ -108728,7 +108834,7 @@ var levelingModule = {
 };
 
 // apps/worker/src/modules/logging.ts
-var import_discord5 = __toESM(require_src2(), 1);
+var import_discord6 = __toESM(require_src2(), 1);
 var COLORS = { delete: 15548997, edit: 16705372, join: 5763719, leave: 15548997, roles: 5793266 };
 async function sendLog(ctx, embed2) {
   const id = ctx.config.channelId;
@@ -108740,7 +108846,7 @@ async function sendLog(ctx, embed2) {
 var fmt2 = (s) => s ? s.replace(/```/g, "```\u200B").slice(0, 900) || "(kosong)" : "(kosong)";
 var loggingModule = {
   name: "logging",
-  intents: [import_discord5.GatewayIntentBits.Guilds, import_discord5.GatewayIntentBits.GuildMessages, import_discord5.GatewayIntentBits.GuildMembers],
+  intents: [import_discord6.GatewayIntentBits.Guilds, import_discord6.GatewayIntentBits.GuildMessages, import_discord6.GatewayIntentBits.GuildMembers],
   commands: [],
   async onMessageDelete(ctx, message) {
     if (!ctx.config.logMessageDelete) return;
@@ -108806,7 +108912,7 @@ Total anggota: ${member.guild.memberCount}`
 };
 
 // apps/worker/src/modules/moderation.ts
-var import_discord6 = __toESM(require_src2(), 1);
+var import_discord7 = __toESM(require_src2(), 1);
 function hasGate(member, config2, perm) {
   if (!member) return false;
   const modRole = config2.moderatorRoleId;
@@ -108834,11 +108940,11 @@ var reasonArg = { name: "reason", type: "string" };
 var kick = {
   name: "kick",
   description: "Kick member dari server",
-  requiredPermission: import_discord6.PermissionFlagsBits.KickMembers,
+  requiredPermission: import_discord7.PermissionFlagsBits.KickMembers,
   args: [userArg, { ...reasonArg, rest: true }],
-  buildSlash: () => new import_discord6.SlashCommandBuilder().setName("kick").setDescription("Kick member dari server").addUserOption((o) => o.setName("user").setDescription("Member yang di-kick").setRequired(true)).addStringOption((o) => o.setName("reason").setDescription("Alasan")).toJSON(),
+  buildSlash: () => new import_discord7.SlashCommandBuilder().setName("kick").setDescription("Kick member dari server").addUserOption((o) => o.setName("user").setDescription("Member yang di-kick").setRequired(true)).addStringOption((o) => o.setName("reason").setDescription("Alasan")).toJSON(),
   async execute(ctx, args) {
-    const denied = guard(ctx, import_discord6.PermissionFlagsBits.KickMembers);
+    const denied = guard(ctx, import_discord7.PermissionFlagsBits.KickMembers);
     if (denied) return ctx.reply(denied);
     const target = args.user;
     if (!target) return ctx.reply("\u274C Member tidak ditemukan.");
@@ -108855,11 +108961,11 @@ Alasan: ${reason}` : ""}`);
 var ban = {
   name: "ban",
   description: "Ban member dari server",
-  requiredPermission: import_discord6.PermissionFlagsBits.BanMembers,
+  requiredPermission: import_discord7.PermissionFlagsBits.BanMembers,
   args: [userArg, { ...reasonArg, rest: true }],
-  buildSlash: () => new import_discord6.SlashCommandBuilder().setName("ban").setDescription("Ban member dari server").addUserOption((o) => o.setName("user").setDescription("Member yang di-ban").setRequired(true)).addStringOption((o) => o.setName("reason").setDescription("Alasan")).toJSON(),
+  buildSlash: () => new import_discord7.SlashCommandBuilder().setName("ban").setDescription("Ban member dari server").addUserOption((o) => o.setName("user").setDescription("Member yang di-ban").setRequired(true)).addStringOption((o) => o.setName("reason").setDescription("Alasan")).toJSON(),
   async execute(ctx, args) {
-    const denied = guard(ctx, import_discord6.PermissionFlagsBits.BanMembers);
+    const denied = guard(ctx, import_discord7.PermissionFlagsBits.BanMembers);
     if (denied) return ctx.reply(denied);
     const target = args.user;
     if (!target) return ctx.reply("\u274C Member tidak ditemukan.");
@@ -108876,11 +108982,11 @@ Alasan: ${reason}` : ""}`);
 var timeout = {
   name: "timeout",
   description: "Beri timeout pada member (detik)",
-  requiredPermission: import_discord6.PermissionFlagsBits.ModerateMembers,
+  requiredPermission: import_discord7.PermissionFlagsBits.ModerateMembers,
   args: [userArg, { name: "duration", type: "int" }, { ...reasonArg, rest: true }],
-  buildSlash: () => new import_discord6.SlashCommandBuilder().setName("timeout").setDescription("Beri timeout pada member").addUserOption((o) => o.setName("user").setDescription("Member yang di-timeout").setRequired(true)).addIntegerOption((o) => o.setName("duration").setDescription("Durasi dalam detik (maks 28 hari)").setMinValue(10).setMaxValue(2419200).setRequired(true)).addStringOption((o) => o.setName("reason").setDescription("Alasan")).toJSON(),
+  buildSlash: () => new import_discord7.SlashCommandBuilder().setName("timeout").setDescription("Beri timeout pada member").addUserOption((o) => o.setName("user").setDescription("Member yang di-timeout").setRequired(true)).addIntegerOption((o) => o.setName("duration").setDescription("Durasi dalam detik (maks 28 hari)").setMinValue(10).setMaxValue(2419200).setRequired(true)).addStringOption((o) => o.setName("reason").setDescription("Alasan")).toJSON(),
   async execute(ctx, args) {
-    const denied = guard(ctx, import_discord6.PermissionFlagsBits.ModerateMembers);
+    const denied = guard(ctx, import_discord7.PermissionFlagsBits.ModerateMembers);
     if (denied) return ctx.reply(denied);
     const target = args.user;
     if (!target) return ctx.reply("\u274C Member tidak ditemukan.");
@@ -108899,11 +109005,11 @@ Alasan: ${reason}` : ""}`);
 var clear = {
   name: "clear",
   description: "Hapus pesan massal di channel (maks 100)",
-  requiredPermission: import_discord6.PermissionFlagsBits.ManageMessages,
+  requiredPermission: import_discord7.PermissionFlagsBits.ManageMessages,
   args: [{ name: "amount", type: "int" }],
-  buildSlash: () => new import_discord6.SlashCommandBuilder().setName("clear").setDescription("Hapus pesan massal di channel").addIntegerOption((o) => o.setName("amount").setDescription("Jumlah pesan (1\u2013100)").setMinValue(1).setMaxValue(100).setRequired(true)).toJSON(),
+  buildSlash: () => new import_discord7.SlashCommandBuilder().setName("clear").setDescription("Hapus pesan massal di channel").addIntegerOption((o) => o.setName("amount").setDescription("Jumlah pesan (1\u2013100)").setMinValue(1).setMaxValue(100).setRequired(true)).toJSON(),
   async execute(ctx, args) {
-    const denied = guard(ctx, import_discord6.PermissionFlagsBits.ManageMessages);
+    const denied = guard(ctx, import_discord7.PermissionFlagsBits.ManageMessages);
     if (denied) return ctx.reply(denied);
     const ch = ctx.channel;
     if (typeof ch?.bulkDelete !== "function") return ctx.reply("\u274C Command ini hanya bisa dipakai di channel teks server.");
@@ -108916,13 +109022,13 @@ var clear = {
 };
 var moderationModule = {
   name: "moderation",
-  intents: [import_discord6.GatewayIntentBits.Guilds, import_discord6.GatewayIntentBits.GuildMessages, import_discord6.GatewayIntentBits.MessageContent],
+  intents: [import_discord7.GatewayIntentBits.Guilds, import_discord7.GatewayIntentBits.GuildMessages, import_discord7.GatewayIntentBits.MessageContent],
   commands: [kick, ban, timeout, clear]
 };
 
 // apps/worker/src/modules/quiz.ts
-var import_discord7 = __toESM(require_src2(), 1);
-var ACCENT3 = 5793266;
+var import_discord8 = __toESM(require_src2(), 1);
+var ACCENT4 = 5793266;
 var GREEN = 5763719;
 var RED = 15548997;
 var letter = (i) => String.fromCharCode(65 + i);
@@ -108943,13 +109049,13 @@ function topScores(s, n) {
   return [...s.scores.entries()].sort((a, b) => b[1] - a[1]).slice(0, n).map(([id, p], i) => `**${i + 1}.** ${s.names.get(id) ?? `<@${id}>`} \u2014 ${p} poin`).join("\n");
 }
 function questionRow(s, q) {
-  return new import_discord7.ActionRowBuilder().addComponents(
-    q.choices.map((_, i) => new import_discord7.ButtonBuilder().setCustomId(`quiz:${s.index}:${i}`).setLabel(letter(i)).setStyle(import_discord7.ButtonStyle.Primary))
+  return new import_discord8.ActionRowBuilder().addComponents(
+    q.choices.map((_, i) => new import_discord8.ButtonBuilder().setCustomId(`quiz:${s.index}:${i}`).setLabel(letter(i)).setStyle(import_discord8.ButtonStyle.Primary))
   );
 }
 function lockedRow(q) {
-  return new import_discord7.ActionRowBuilder().addComponents(
-    q.choices.map((_, i) => new import_discord7.ButtonBuilder().setCustomId(`quiz:locked:${i}`).setLabel(letter(i)).setStyle(i === q.correctIndex ? import_discord7.ButtonStyle.Success : import_discord7.ButtonStyle.Danger).setDisabled(true))
+  return new import_discord8.ActionRowBuilder().addComponents(
+    q.choices.map((_, i) => new import_discord8.ButtonBuilder().setCustomId(`quiz:locked:${i}`).setLabel(letter(i)).setStyle(i === q.correctIndex ? import_discord8.ButtonStyle.Success : import_discord8.ButtonStyle.Danger).setDisabled(true))
   );
 }
 async function nextQuestion(ctx, s) {
@@ -108969,7 +109075,7 @@ async function nextQuestion(ctx, s) {
       "",
       `\u23F3 Waktu menjawab: **${fmtDuration(timeSec)}** (berakhir <t:${endsAt}:R>)`
     ].join("\n"),
-    color: ACCENT3,
+    color: ACCENT4,
     footer: { text: `Soal ${s.index + 1}/${s.questions.length} \u2022 klik tombol untuk menjawab` }
   };
   const ch = await ctx.client.channels.fetch(s.channelId).catch(() => null);
@@ -109037,7 +109143,7 @@ async function endQuiz(ctx, s, reason) {
   const embed2 = {
     title: `\u{1F3C1} ${cfg3(ctx.config).title} \u2014 Selesai`,
     description: `Alasan: ${reason}`,
-    color: ACCENT3,
+    color: ACCENT4,
     fields: [{ name: "Skor Akhir (top 5)", value: board || "Tidak ada jawaban benar \u2014 coba lagi!" }]
   };
   const ch = await ctx.client.channels.fetch(s.channelId).catch(() => null);
@@ -109076,7 +109182,7 @@ var quizCmd = {
   name: "quiz",
   description: "Kuis interaktif: start, stop, leaderboard",
   args: [{ name: "action", type: "string" }, { name: "rest", type: "string", rest: true }],
-  buildSlash: () => new import_discord7.SlashCommandBuilder().setName("quiz").setDescription("Kuis interaktif").addSubcommand((sc) => sc.setName("start").setDescription("Mulai kuis di channel ini")).addSubcommand((sc) => sc.setName("stop").setDescription("Hentikan kuis berjalan")).addSubcommand((sc) => sc.setName("leaderboard").setDescription("Top 10 skor kuis sepanjang masa")).toJSON(),
+  buildSlash: () => new import_discord8.SlashCommandBuilder().setName("quiz").setDescription("Kuis interaktif").addSubcommand((sc) => sc.setName("start").setDescription("Mulai kuis di channel ini")).addSubcommand((sc) => sc.setName("stop").setDescription("Hentikan kuis berjalan")).addSubcommand((sc) => sc.setName("leaderboard").setDescription("Top 10 skor kuis sepanjang masa")).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply("\u274C Command ini hanya untuk server.");
     const action = String(args.action ?? "start").toLowerCase();
@@ -109089,7 +109195,7 @@ var quizCmd = {
     if (action === "stop") {
       const s = sessions.get(key2);
       if (!s) return ctx.reply("\u274C Tidak ada kuis berjalan.");
-      if (s.starterId !== ctx.user.id && !ctx.member.permissions.has(import_discord7.PermissionFlagsBits.ManageGuild)) {
+      if (s.starterId !== ctx.user.id && !ctx.member.permissions.has(import_discord8.PermissionFlagsBits.ManageGuild)) {
         return ctx.reply("\u274C Hanya pemandu kuis atau izin Manage Server yang bisa menghentikan.");
       }
       await endQuiz(modCtx, s, `dihentikan oleh ${ctx.user.tag}`);
@@ -109103,14 +109209,14 @@ var quizCmd = {
       )).orderBy(desc(guildMembers.quizScore)).limit(10);
       if (rows.length === 0) return ctx.reply("Belum ada skor kuis. Main `/quiz start` dulu!");
       const lines = rows.map((r, i) => `**${i + 1}.** <@${r.discordUserId}> \u2014 ${r.quizScore} poin`);
-      return ctx.reply({ embeds: [{ title: "\u{1F3C6} Leaderboard Kuis", description: lines.join("\n"), color: ACCENT3 }] });
+      return ctx.reply({ embeds: [{ title: "\u{1F3C6} Leaderboard Kuis", description: lines.join("\n"), color: ACCENT4 }] });
     }
     return ctx.reply("Pakai: `/quiz start`, `/quiz stop`, `/quiz leaderboard`.");
   }
 };
 var quizModule = {
   name: "quiz",
-  intents: [import_discord7.GatewayIntentBits.Guilds, import_discord7.GatewayIntentBits.GuildMessages],
+  intents: [import_discord8.GatewayIntentBits.Guilds, import_discord8.GatewayIntentBits.GuildMessages],
   commands: [quizCmd],
   async onInteraction(ctx, interaction) {
     if (!interaction.isButton() || !interaction.channelId) return;
@@ -109135,7 +109241,7 @@ var quizModule = {
 };
 
 // apps/worker/src/modules/quotes.ts
-var import_discord8 = __toESM(require_src2(), 1);
+var import_discord9 = __toESM(require_src2(), 1);
 import { existsSync } from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath as fileURLToPath2 } from "node:url";
@@ -109315,20 +109421,20 @@ async function renderCard(botName, cfg5, st) {
   return canvas.toBuffer("image/png");
 }
 function buttons(st) {
-  const row1 = new import_discord8.ActionRowBuilder().addComponents(
-    new import_discord8.ButtonBuilder().setCustomId("q:pos").setStyle(import_discord8.ButtonStyle.Secondary).setLabel(`Posisi Foto: ${cap(st.pos)}`),
-    new import_discord8.ButtonBuilder().setCustomId("q:size").setStyle(import_discord8.ButtonStyle.Secondary).setLabel(`Ukuran Teks: ${cap(st.size)}`),
-    new import_discord8.ButtonBuilder().setCustomId("q:font").setStyle(import_discord8.ButtonStyle.Secondary).setLabel(`Font: ${st.font === "playfair" ? "Playfair" : "Poppins"}`)
+  const row1 = new import_discord9.ActionRowBuilder().addComponents(
+    new import_discord9.ButtonBuilder().setCustomId("q:pos").setStyle(import_discord9.ButtonStyle.Secondary).setLabel(`Posisi Foto: ${cap(st.pos)}`),
+    new import_discord9.ButtonBuilder().setCustomId("q:size").setStyle(import_discord9.ButtonStyle.Secondary).setLabel(`Ukuran Teks: ${cap(st.size)}`),
+    new import_discord9.ButtonBuilder().setCustomId("q:font").setStyle(import_discord9.ButtonStyle.Secondary).setLabel(`Font: ${st.font === "playfair" ? "Playfair" : "Poppins"}`)
   );
-  const row2 = new import_discord8.ActionRowBuilder().addComponents(
-    new import_discord8.ButtonBuilder().setCustomId("q:rev").setStyle(import_discord8.ButtonStyle.Primary).setLabel("Revisi Tulisan"),
-    new import_discord8.ButtonBuilder().setCustomId("q:reset").setStyle(import_discord8.ButtonStyle.Secondary).setLabel("Reset Tampilan")
+  const row2 = new import_discord9.ActionRowBuilder().addComponents(
+    new import_discord9.ButtonBuilder().setCustomId("q:rev").setStyle(import_discord9.ButtonStyle.Primary).setLabel("Revisi Tulisan"),
+    new import_discord9.ButtonBuilder().setCustomId("q:reset").setStyle(import_discord9.ButtonStyle.Secondary).setLabel("Reset Tampilan")
   );
   return [row1, row2];
 }
 async function cardPayload(botName, cfg5, st) {
   const png = await renderCard(botName, cfg5, st);
-  return { files: [new import_discord8.AttachmentBuilder(png, { name: "quote.png" })], components: buttons(st) };
+  return { files: [new import_discord9.AttachmentBuilder(png, { name: "quote.png" })], components: buttons(st) };
 }
 function stateFrom(cfg5, q) {
   return { text: q.text, author: q.author, imageUrl: q.imageUrl, pos: cfg5.photoPosition, size: cfg5.textSize, font: cfg5.font };
@@ -109375,7 +109481,7 @@ var quoteCommand = {
   description: "Kirim kartu kutipan (kosongkan teks = pilih dari bank kutipan)",
   defer: true,
   args: [{ name: "teks", type: "string", rest: true }],
-  buildSlash: () => new import_discord8.SlashCommandBuilder().setName("quote").setDescription("Kirim kartu kutipan").addStringOption((o) => o.setName("teks").setDescription('Teks kutipan \u2014 pisahkan penulis dengan " | "').setMaxLength(300)).toJSON(),
+  buildSlash: () => new import_discord9.SlashCommandBuilder().setName("quote").setDescription("Kirim kartu kutipan").addStringOption((o) => o.setName("teks").setDescription('Teks kutipan \u2014 pisahkan penulis dengan " | "').setMaxLength(300)).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
     if (!await getCanvas()) return ctx.reply("\u274C Render gambar tidak tersedia di server ini.");
@@ -109426,7 +109532,7 @@ async function handleInteraction(ctx, interaction) {
   const isQuoteButton = interaction.isButton() && interaction.customId.startsWith("q:");
   const isModal = interaction.isModalSubmit() && interaction.customId === "q:revmodal";
   if (!isQuoteButton && !isModal) return;
-  if (!interaction.memberPermissions?.has(import_discord8.PermissionFlagsBits.ManageMessages)) {
+  if (!interaction.memberPermissions?.has(import_discord9.PermissionFlagsBits.ManageMessages)) {
     if (interaction.isRepliable()) await interaction.reply({ content: "\u274C Butuh izin **Manage Messages**.", ephemeral: true }).catch(() => {
     });
     return;
@@ -109452,12 +109558,12 @@ async function handleInteraction(ctx, interaction) {
   else if (action === "font") st.font = nextOf(ORDER.font, st.font);
   else if (action === "reset") Object.assign(st, stateFrom(cfg5, { text: st.text, author: st.author, imageUrl: st.imageUrl }));
   else if (action === "rev") {
-    const modal = new import_discord8.ModalBuilder().setCustomId("q:revmodal").setTitle("Revisi Tulisan").addComponents(
-      new import_discord8.ActionRowBuilder().addComponents(
-        new import_discord8.TextInputBuilder().setCustomId("quote_text").setLabel("Teks kutipan").setStyle(import_discord8.TextInputStyle.Paragraph).setMaxLength(300).setRequired(true).setValue(st.text)
+    const modal = new import_discord9.ModalBuilder().setCustomId("q:revmodal").setTitle("Revisi Tulisan").addComponents(
+      new import_discord9.ActionRowBuilder().addComponents(
+        new import_discord9.TextInputBuilder().setCustomId("quote_text").setLabel("Teks kutipan").setStyle(import_discord9.TextInputStyle.Paragraph).setMaxLength(300).setRequired(true).setValue(st.text)
       ),
-      new import_discord8.ActionRowBuilder().addComponents(
-        new import_discord8.TextInputBuilder().setCustomId("quote_author").setLabel("Sumber / penulis (opsional)").setStyle(import_discord8.TextInputStyle.Short).setMaxLength(64).setRequired(false).setValue(st.author)
+      new import_discord9.ActionRowBuilder().addComponents(
+        new import_discord9.TextInputBuilder().setCustomId("quote_author").setLabel("Sumber / penulis (opsional)").setStyle(import_discord9.TextInputStyle.Short).setMaxLength(64).setRequired(false).setValue(st.author)
       )
     );
     return void interaction.showModal(modal);
@@ -109467,7 +109573,7 @@ async function handleInteraction(ctx, interaction) {
 }
 var quotesModule = {
   name: "quotes",
-  intents: [import_discord8.GatewayIntentBits.Guilds],
+  intents: [import_discord9.GatewayIntentBits.Guilds],
   commands: [quoteCommand],
   onInteraction: handleInteraction,
   start(client, botId) {
@@ -109491,12 +109597,12 @@ var quotesModule = {
 };
 
 // apps/worker/src/modules/tickets.ts
-var import_discord9 = __toESM(require_src2(), 1);
+var import_discord10 = __toESM(require_src2(), 1);
 var cfg4 = (c) => c;
 var isGuildText = (ch) => Boolean(ch) && typeof ch === "object" && "permissionOverwrites" in ch;
 function isStaff(member, config2) {
   if (!member) return false;
-  if (member.permissions.has(import_discord9.PermissionFlagsBits.ManageGuild)) return true;
+  if (member.permissions.has(import_discord10.PermissionFlagsBits.ManageGuild)) return true;
   return Boolean(config2.staffRoleId && member.roles.cache.has(config2.staffRoleId));
 }
 async function openCount(botId, guildId, userId) {
@@ -109517,8 +109623,8 @@ async function findOpenByChannel(botId, guildId, channelId) {
   ));
   return row ?? null;
 }
-var closeRow = () => new import_discord9.ActionRowBuilder().addComponents(
-  new import_discord9.ButtonBuilder().setCustomId("ticket:close").setLabel("Tutup Tiket").setStyle(import_discord9.ButtonStyle.Danger).setEmoji("\u{1F512}")
+var closeRow = () => new import_discord10.ActionRowBuilder().addComponents(
+  new import_discord10.ButtonBuilder().setCustomId("ticket:close").setLabel("Tutup Tiket").setStyle(import_discord10.ButtonStyle.Danger).setEmoji("\u{1F512}")
 );
 async function createTicket(ctx, member, subject, reply) {
   const config2 = cfg4(ctx.config);
@@ -109528,16 +109634,16 @@ async function createTicket(ctx, member, subject, reply) {
   }
   const me = ctx.guild.members.me;
   if (!me) return void reply("\u274C Bot belum siap, coba lagi sebentar.");
-  const allow = [import_discord9.PermissionFlagsBits.ViewChannel, import_discord9.PermissionFlagsBits.SendMessages, import_discord9.PermissionFlagsBits.AttachFiles];
+  const allow = [import_discord10.PermissionFlagsBits.ViewChannel, import_discord10.PermissionFlagsBits.SendMessages, import_discord10.PermissionFlagsBits.AttachFiles];
   const channel = await ctx.guild.channels.create({
     name: `ticket-${member.user.username}`.toLowerCase().slice(0, 100),
-    type: import_discord9.ChannelType.GuildText,
+    type: import_discord10.ChannelType.GuildText,
     parent: config2.categoryId || null,
     permissionOverwrites: [
-      { id: ctx.guild.roles.everyone.id, deny: [import_discord9.PermissionFlagsBits.ViewChannel] },
+      { id: ctx.guild.roles.everyone.id, deny: [import_discord10.PermissionFlagsBits.ViewChannel] },
       { id: member.id, allow },
       ...config2.staffRoleId ? [{ id: config2.staffRoleId, allow }] : [],
-      { id: me.id, allow: [import_discord9.PermissionFlagsBits.ViewChannel, import_discord9.PermissionFlagsBits.SendMessages, import_discord9.PermissionFlagsBits.ManageChannels, import_discord9.PermissionFlagsBits.ReadMessageHistory] }
+      { id: me.id, allow: [import_discord10.PermissionFlagsBits.ViewChannel, import_discord10.PermissionFlagsBits.SendMessages, import_discord10.PermissionFlagsBits.ManageChannels, import_discord10.PermissionFlagsBits.ReadMessageHistory] }
     ]
   }).catch((e) => {
     recordError(ctx.botId, e);
@@ -109573,7 +109679,7 @@ async function closeTicket(ctx, channel, closedByTag, reply) {
     }
     const tch = await ctx.client.channels.fetch(config2.transcriptChannelId).catch(() => null);
     if (tch?.isTextBased() && "send" in tch) {
-      const file = new import_discord9.AttachmentBuilder(Buffer.from(lines.reverse().join("\n"), "utf8"), { name: `transkrip-${channel.name}.txt` });
+      const file = new import_discord10.AttachmentBuilder(Buffer.from(lines.reverse().join("\n"), "utf8"), { name: `transkrip-${channel.name}.txt` });
       await tch.send({ content: `\u{1F4C4} Transkrip tiket ${channel.name} (ditutup oleh ${closedByTag})`, files: [file] }).catch(() => {
       });
     }
@@ -109593,7 +109699,7 @@ var ticketCmd = {
     { name: "user", type: "user" },
     { name: "subject", type: "string", rest: true }
   ],
-  buildSlash: () => new import_discord9.SlashCommandBuilder().setName("ticket").setDescription("Kelola tiket support").addSubcommand((s) => s.setName("open").setDescription("Buka tiket baru").addStringOption((o) => o.setName("subject").setDescription("Subjek (kosong = isi lewat form)").setMaxLength(200))).addSubcommand((s) => s.setName("close").setDescription("Tutup tiket (di dalam kanal tiket)")).addSubcommand((s) => s.setName("add").setDescription("Tambahkan user ke tiket (staf)").addUserOption((o) => o.setName("user").setDescription("User yang ditambahkan").setRequired(true))).toJSON(),
+  buildSlash: () => new import_discord10.SlashCommandBuilder().setName("ticket").setDescription("Kelola tiket support").addSubcommand((s) => s.setName("open").setDescription("Buka tiket baru").addStringOption((o) => o.setName("subject").setDescription("Subjek (kosong = isi lewat form)").setMaxLength(200))).addSubcommand((s) => s.setName("close").setDescription("Tutup tiket (di dalam kanal tiket)")).addSubcommand((s) => s.setName("add").setDescription("Tambahkan user ke tiket (staf)").addUserOption((o) => o.setName("user").setDescription("User yang ditambahkan").setRequired(true))).toJSON(),
   async execute(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply("\u274C Command ini hanya untuk server.");
     const config2 = cfg4(ctx.config);
@@ -109602,8 +109708,8 @@ var ticketCmd = {
       const subject = String(args.subject ?? "").trim();
       if (!subject) {
         if (!ctx.showModal) return ctx.reply("\u274C Tulis subjek: `!ticket open <subjek>`.");
-        const modal = new import_discord9.ModalBuilder().setCustomId("ticket:modal").setTitle("Tiket Baru").addComponents(new import_discord9.ActionRowBuilder().addComponents(
-          new import_discord9.TextInputBuilder().setCustomId("subject").setLabel("Subjek tiket").setStyle(import_discord9.TextInputStyle.Short).setRequired(true).setMaxLength(200)
+        const modal = new import_discord10.ModalBuilder().setCustomId("ticket:modal").setTitle("Tiket Baru").addComponents(new import_discord10.ActionRowBuilder().addComponents(
+          new import_discord10.TextInputBuilder().setCustomId("subject").setLabel("Subjek tiket").setStyle(import_discord10.TextInputStyle.Short).setRequired(true).setMaxLength(200)
         ));
         return void await ctx.showModal(modal);
       }
@@ -109643,7 +109749,7 @@ var ticketCmd = {
 };
 var ticketsModule = {
   name: "tickets",
-  intents: [import_discord9.GatewayIntentBits.Guilds, import_discord9.GatewayIntentBits.GuildMessages],
+  intents: [import_discord10.GatewayIntentBits.Guilds, import_discord10.GatewayIntentBits.GuildMessages],
   commands: [ticketCmd],
   async onInteraction(ctx, interaction) {
     if (interaction.isButton() && interaction.customId === "ticket:close") {
@@ -109679,14 +109785,14 @@ var ticketsModule = {
 };
 
 // apps/worker/src/modules/utilities.ts
-var import_discord10 = __toESM(require_src2(), 1);
-var ACCENT4 = 5793266;
+var import_discord11 = __toESM(require_src2(), 1);
+var ACCENT5 = 5793266;
 var optUser = (cmd2) => cmd2.addUserOption((o) => o.setName("user").setDescription("User (kosong = dirimu)"));
 var ping = {
   name: "ping",
   description: "Cek latensi bot",
   args: [],
-  buildSlash: () => new import_discord10.SlashCommandBuilder().setName("ping").setDescription("Cek latensi bot").toJSON(),
+  buildSlash: () => new import_discord11.SlashCommandBuilder().setName("ping").setDescription("Cek latensi bot").toJSON(),
   async execute(ctx) {
     await ctx.reply(`\u{1F3D3} Pong! Latensi gateway: \`${Math.max(0, ctx.client.ws.ping)}\` ms`);
   }
@@ -109695,14 +109801,14 @@ var avatar = {
   name: "avatar",
   description: "Tampilkan avatar user",
   args: [{ name: "user", type: "user" }],
-  buildSlash: () => optUser(new import_discord10.SlashCommandBuilder().setName("avatar").setDescription("Tampilkan avatar user")).toJSON(),
+  buildSlash: () => optUser(new import_discord11.SlashCommandBuilder().setName("avatar").setDescription("Tampilkan avatar user")).toJSON(),
   async execute(ctx, args) {
     const user = args.user?.user ?? ctx.user;
     await ctx.reply({
       embeds: [{
         title: `Avatar ${sanitizeText(user.tag)}`,
         image: { url: user.displayAvatarURL({ size: 1024, extension: "png" }) },
-        color: ACCENT4
+        color: ACCENT5
       }]
     });
   }
@@ -109711,7 +109817,7 @@ var userinfo = {
   name: "userinfo",
   description: "Info user",
   args: [{ name: "user", type: "user" }],
-  buildSlash: () => optUser(new import_discord10.SlashCommandBuilder().setName("userinfo").setDescription("Info user")).toJSON(),
+  buildSlash: () => optUser(new import_discord11.SlashCommandBuilder().setName("userinfo").setDescription("Info user")).toJSON(),
   async execute(ctx, args) {
     const member = args.user ?? ctx.member;
     const user = member?.user ?? ctx.user;
@@ -109728,7 +109834,7 @@ var userinfo = {
         title: sanitizeText(user.tag),
         thumbnail: { url: user.displayAvatarURL({ size: 256, extension: "png" }) },
         fields,
-        color: ACCENT4
+        color: ACCENT5
       }]
     });
   }
@@ -109737,7 +109843,7 @@ var serverinfo = {
   name: "serverinfo",
   description: "Info server",
   args: [],
-  buildSlash: () => new import_discord10.SlashCommandBuilder().setName("serverinfo").setDescription("Info server").toJSON(),
+  buildSlash: () => new import_discord11.SlashCommandBuilder().setName("serverinfo").setDescription("Info server").toJSON(),
   async execute(ctx) {
     if (!ctx.guild) return ctx.reply("\u274C Hanya di server.");
     const g = ctx.guild;
@@ -109754,7 +109860,7 @@ var serverinfo = {
           { name: "Role", value: String(g.roles.cache.size), inline: true },
           { name: "Dibuat", value: `<t:${Math.floor(g.createdTimestamp / 1e3)}:R>`, inline: true }
         ],
-        color: ACCENT4
+        color: ACCENT5
       }]
     });
   }
@@ -109763,7 +109869,7 @@ var calc = {
   name: "calc",
   description: "Kalkulator: + - * / ( ) %",
   args: [{ name: "expression", type: "string", rest: true }],
-  buildSlash: () => new import_discord10.SlashCommandBuilder().setName("calc").setDescription("Kalkulator").addStringOption((o) => o.setName("expression").setDescription("Contoh: (2+3)*4").setRequired(true).setMaxLength(100)).toJSON(),
+  buildSlash: () => new import_discord11.SlashCommandBuilder().setName("calc").setDescription("Kalkulator").addStringOption((o) => o.setName("expression").setDescription("Contoh: (2+3)*4").setRequired(true).setMaxLength(100)).toJSON(),
   async execute(ctx, args) {
     const expr = String(args.expression ?? "").trim().slice(0, 100);
     if (!expr) return ctx.reply("Contoh: `!calc (2+3)*4`");
@@ -109781,7 +109887,7 @@ var weather = {
   name: "weather",
   description: "Cuaca kota (sumber: wttr.in)",
   args: [{ name: "city", type: "string", rest: true }],
-  buildSlash: () => new import_discord10.SlashCommandBuilder().setName("weather").setDescription("Cuaca kota").addStringOption((o) => o.setName("city").setDescription("Nama kota, contoh: Jakarta").setRequired(true).setMaxLength(64)).toJSON(),
+  buildSlash: () => new import_discord11.SlashCommandBuilder().setName("weather").setDescription("Cuaca kota").addStringOption((o) => o.setName("city").setDescription("Nama kota, contoh: Jakarta").setRequired(true).setMaxLength(64)).toJSON(),
   async execute(ctx, args) {
     const city = sanitizeText(String(args.city ?? "").trim().slice(0, 64));
     if (!city || !/^[\p{L}\p{N}\s.,-]+$/u.test(city)) return ctx.reply("\u274C Sebutkan nama kota, contoh: `!weather Jakarta`");
@@ -109795,7 +109901,7 @@ var weather = {
         embeds: [{
           title: `\u{1F324}\uFE0F Cuaca: ${city}`,
           description: c.weatherDesc?.[0]?.value ?? "\u2014",
-          color: ACCENT4,
+          color: ACCENT5,
           fields: [
             { name: "Suhu", value: `${c.temp_C}\xB0C (terasa ${c.FeelsLikeC}\xB0C)`, inline: true },
             { name: "Kelembapan", value: `${c.humidity}%`, inline: true },
@@ -109811,15 +109917,15 @@ var weather = {
 };
 var utilitiesModule = {
   name: "utilities",
-  intents: [import_discord10.GatewayIntentBits.Guilds, import_discord10.GatewayIntentBits.GuildMessages],
+  intents: [import_discord11.GatewayIntentBits.Guilds, import_discord11.GatewayIntentBits.GuildMessages],
   commands: [ping, avatar, userinfo, serverinfo, calc, weather]
 };
 
 // apps/worker/src/modules/welcome.ts
-var import_discord11 = __toESM(require_src2(), 1);
+var import_discord12 = __toESM(require_src2(), 1);
 var welcomeModule = {
   name: "welcome",
-  intents: [import_discord11.GatewayIntentBits.Guilds, import_discord11.GatewayIntentBits.GuildMembers],
+  intents: [import_discord12.GatewayIntentBits.Guilds, import_discord12.GatewayIntentBits.GuildMembers],
   commands: [],
   async onMemberAdd({ client, botId, guild, config: config2 }, member) {
     if (config2.enabled === false) return;
@@ -109847,7 +109953,7 @@ var welcomeModule = {
 };
 
 // apps/worker/src/modules/wizzy.ts
-var import_discord12 = __toESM(require_src2(), 1);
+var import_discord13 = __toESM(require_src2(), 1);
 var COLOR = 8073207;
 var FOOTER = "Wizzy \u2022 Dunia Sihir";
 var DAY = 864e5;
@@ -110230,7 +110336,7 @@ function cmd(name, description, run, args = []) {
     description,
     args: args.map((a) => ({ name: a.name, type: a.type ?? "string", rest: a.rest })),
     buildSlash: () => {
-      const b = new import_discord12.SlashCommandBuilder().setName(name).setDescription(description);
+      const b = new import_discord13.SlashCommandBuilder().setName(name).setDescription(description);
       for (const a of args) {
         if (a.type === "user") b.addUserOption((o) => o.setName(a.name).setDescription(a.description).setRequired(false));
         else if (a.type === "int") b.addIntegerOption((o) => o.setName(a.name).setDescription(a.description).setRequired(false));
@@ -110264,8 +110370,8 @@ var sendBoard = async (ctx, kind) => {
 };
 var pending = /* @__PURE__ */ new Map();
 function buttonRow(kind, kid, disabled = false) {
-  const specs = kind === "b" ? [["acc", "Terima", import_discord12.ButtonStyle.Success], ["dec", "Tolak", import_discord12.ButtonStyle.Danger]] : kind === "t" ? [["ok", "Setuju", import_discord12.ButtonStyle.Success], ["no", "Tolak", import_discord12.ButtonStyle.Danger]] : kind === "f" ? [["pull", "TARIK!", import_discord12.ButtonStyle.Success]] : [["catch", "Tangkap!", import_discord12.ButtonStyle.Primary]];
-  return new import_discord12.ActionRowBuilder().addComponents(...specs.map(([id, label, style]) => new import_discord12.ButtonBuilder().setCustomId(`wiz:${kind}:${id}:${kid}`).setLabel(String(label)).setStyle(style).setDisabled(disabled)));
+  const specs = kind === "b" ? [["acc", "Terima", import_discord13.ButtonStyle.Success], ["dec", "Tolak", import_discord13.ButtonStyle.Danger]] : kind === "t" ? [["ok", "Setuju", import_discord13.ButtonStyle.Success], ["no", "Tolak", import_discord13.ButtonStyle.Danger]] : kind === "f" ? [["pull", "TARIK!", import_discord13.ButtonStyle.Success]] : [["catch", "Tangkap!", import_discord13.ButtonStyle.Primary]];
+  return new import_discord13.ActionRowBuilder().addComponents(...specs.map(([id, label, style]) => new import_discord13.ButtonBuilder().setCustomId(`wiz:${kind}:${id}:${kid}`).setLabel(String(label)).setStyle(style).setDisabled(disabled)));
 }
 var sendWithButtons = (ctx, kind, kid, embeds, mention = "") => ctx.sourceMessage.reply({ ...mention ? { content: mention } : {}, embeds, components: [buttonRow(kind, kid)], allowedMentions: { parse: [] } });
 var busy = /* @__PURE__ */ new Set();
@@ -110455,7 +110561,6 @@ Ketik \`ghunt\` untuk berburu makhluk pertamamu.`
       { name: "Koleksi", value: `\u{1F409} ${owned.length} makhluk`, inline: true },
       { name: "Battle", value: `${u.wins}M / ${u.losses}K \u2022 ${u.rankPoints} RP`, inline: true },
       { name: "Dex", value: `\u{1F4D6} ${new Set(owned.map((c) => c.creatureId)).size}/${CREATURES.length}`, inline: true },
-      { name: "Streak Daily", value: `\u{1F525} ${u.dailyStreak}`, inline: true },
       { name: "Wand", value: wand ? `${wand.emoji} ${wand.name}` : "\u2014", inline: true },
       { name: "Dungeon", value: `Lantai ${u.dungeonFloor}`, inline: true },
       { name: "Coven", value: cov ? cov.c.name : "\u2014", inline: true }
@@ -110471,11 +110576,9 @@ Ketik \`ghunt\` untuk berburu makhluk pertamamu.`
       const left = DAY - since;
       return ctx.reply(`\u23F3 Daily berikutnya dalam **${Math.floor(left / 36e5)}j ${Math.floor(left % 36e5 / 6e4)}m**.`);
     }
-    const streak = since < 2 * DAY ? Math.min(u.dailyStreak + 1, 30) : 1;
-    const reward = 200 + streak * 20;
-    await db.update(wizzyUsers).set({ dailyStreak: streak, lastDailyAt: new Date(now), galleons: sql`${wizzyUsers.galleons} + ${reward}` }).where(eq(wizzyUsers.id, u.id));
-    return ctx.reply({ embeds: [embed("\u{1F381} Hadiah Harian", `Kamu mendapat **${fmt3(reward)} ${cur(ctx)}**!
-\u{1F525} Streak: **${streak}** hari`)] });
+    const reward = 200;
+    await db.update(wizzyUsers).set({ lastDailyAt: new Date(now), galleons: sql`${wizzyUsers.galleons} + ${reward}` }).where(eq(wizzyUsers.id, u.id));
+    return ctx.reply({ embeds: [embed("\u{1F381} Hadiah Harian", `Kamu mendapat **${fmt3(reward)} ${cur(ctx)}**!`)] });
   }),
   cmd("cash", "Cek saldo", async (ctx) => {
     const u = await needUser(ctx);
@@ -111237,7 +111340,7 @@ var ALIASES2 = {
 };
 var wizzyModule = {
   name: "wizzy",
-  intents: [import_discord12.GatewayIntentBits.Guilds, import_discord12.GatewayIntentBits.GuildMessages, import_discord12.GatewayIntentBits.MessageContent],
+  intents: [import_discord13.GatewayIntentBits.Guilds, import_discord13.GatewayIntentBits.GuildMessages, import_discord13.GatewayIntentBits.MessageContent],
   commands,
   async onPrefixCommand(ctx, name, rest) {
     const canonical = ALIASES2[name] ?? (allCommands.some((c2) => c2.name === name) ? name : null);
@@ -111332,15 +111435,16 @@ var MODULES = [
   quizModule,
   quotesModule,
   ktpModule,
-  wizzyModule
+  wizzyModule,
+  chatStreakModule
 ];
 
 // apps/worker/src/runner.ts
 var ALL_INTENTS = [
-  import_discord13.GatewayIntentBits.Guilds,
-  import_discord13.GatewayIntentBits.GuildMessages,
-  import_discord13.GatewayIntentBits.MessageContent,
-  import_discord13.GatewayIntentBits.GuildMembers
+  import_discord14.GatewayIntentBits.Guilds,
+  import_discord14.GatewayIntentBits.GuildMessages,
+  import_discord14.GatewayIntentBits.MessageContent,
+  import_discord14.GatewayIntentBits.GuildMembers
 ];
 async function upsertGuild(botId, g) {
   await db.insert(botGuilds).values({ botId, discordGuildId: g.id, name: g.name }).onConflictDoUpdate({ target: [botGuilds.botId, botGuilds.discordGuildId], set: { name: g.name } }).catch((e) => logger.error({ err: e, botId }, "upsert guild gagal"));
@@ -111383,64 +111487,64 @@ var BotRunner = class {
     const enabled = botLevelConfigSchema.parse(cfgRow?.data ?? {}).modules;
     this.mods = MODULES.filter((m) => enabled.includes(m.name));
     const mods = this.mods;
-    const client = new import_discord13.Client({ intents: ALL_INTENTS });
+    const client = new import_discord14.Client({ intents: ALL_INTENTS });
     this.client = client;
-    client.once(import_discord13.Events.ClientReady, async (c) => {
+    client.once(import_discord14.Events.ClientReady, async (c) => {
       logger.info({ botId: bot.id, bot: c.user?.tag, guilds: c.guilds.cache.size, modules: mods.map((m) => m.name) }, "bot online");
       for (const g of c.guilds.cache.values()) await upsertGuild(bot.id, g);
       const body = mods.flatMap((m) => m.commands.map((cmd2) => cmd2.buildSlash()));
       try {
-        await c.rest.put(import_discord13.Routes.applicationCommands(bot.applicationId), { body: [] });
+        await c.rest.put(import_discord14.Routes.applicationCommands(bot.applicationId), { body: [] });
         for (const g of c.guilds.cache.values()) {
-          await c.rest.put(import_discord13.Routes.applicationGuildCommands(bot.applicationId, g.id), { body });
+          await c.rest.put(import_discord14.Routes.applicationGuildCommands(bot.applicationId, g.id), { body });
         }
       } catch (e) {
         await recordError(bot.id, e);
       }
     });
-    client.on(import_discord13.Events.GuildCreate, (g) => {
+    client.on(import_discord14.Events.GuildCreate, (g) => {
       void upsertGuild(bot.id, g);
       const body = mods.flatMap((m) => m.commands.map((cmd2) => cmd2.buildSlash()));
-      void client.rest.put(import_discord13.Routes.applicationGuildCommands(bot.applicationId, g.id), { body }).catch((e) => recordError(bot.id, e));
+      void client.rest.put(import_discord14.Routes.applicationGuildCommands(bot.applicationId, g.id), { body }).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.GuildDelete, (g) => {
+    client.on(import_discord14.Events.GuildDelete, (g) => {
       void db.delete(botGuilds).where(and(eq(botGuilds.botId, bot.id), eq(botGuilds.discordGuildId, g.id))).catch((e) => logger.error({ err: e }, "hapus guild gagal"));
     });
-    client.on(import_discord13.Events.InteractionCreate, (i) => {
+    client.on(import_discord14.Events.InteractionCreate, (i) => {
       if (i.isChatInputCommand()) void this.handleSlash(bot, i).catch((e) => recordError(bot.id, e));
       else void this.handleComponent(bot, i).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.MessageCreate, (m) => {
+    client.on(import_discord14.Events.MessageCreate, (m) => {
       void this.handleMessage(bot, m).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.GuildMemberAdd, (member) => {
+    client.on(import_discord14.Events.GuildMemberAdd, (member) => {
       void this.forModules(bot, member.guild?.id, async (mod, config2) => {
         await mod.onMemberAdd?.({ client: member.client, botId: bot.id, guild: member.guild, config: config2 }, member);
       }).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.GuildMemberRemove, (member) => {
+    client.on(import_discord14.Events.GuildMemberRemove, (member) => {
       void this.forModules(bot, member.guild?.id, async (mod, config2) => {
         await mod.onMemberRemove?.({ client: member.client, botId: bot.id, guild: member.guild, config: config2 }, member);
       }).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.GuildMemberUpdate, (oldMember, newMember) => {
+    client.on(import_discord14.Events.GuildMemberUpdate, (oldMember, newMember) => {
       void this.forModules(bot, newMember.guild?.id, async (mod, config2) => {
         await mod.onMemberUpdate?.({ client: newMember.client, botId: bot.id, guild: newMember.guild, config: config2 }, oldMember, newMember);
       }).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.MessageDelete, (m) => {
+    client.on(import_discord14.Events.MessageDelete, (m) => {
       void this.forModules(bot, m.guild?.id, async (mod, config2) => {
         await mod.onMessageDelete?.({ client: m.client, botId: bot.id, guild: m.guild, config: config2 }, m);
       }).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.MessageUpdate, (oldM, newM) => {
+    client.on(import_discord14.Events.MessageUpdate, (oldM, newM) => {
       void this.forModules(bot, newM.guild?.id, async (mod, config2) => {
         await mod.onMessageUpdate?.({ client: newM.client, botId: bot.id, guild: newM.guild, config: config2 }, oldM, newM);
       }).catch((e) => recordError(bot.id, e));
     });
-    client.on(import_discord13.Events.Error, (e) => void recordError(bot.id, e));
-    client.on(import_discord13.Events.ShardError, (e) => void recordError(bot.id, e));
-    client.on(import_discord13.Events.ShardDisconnect, () => logger.warn({ botId: bot.id }, "gateway terputus \u2014 discord.js reconnect otomatis"));
+    client.on(import_discord14.Events.Error, (e) => void recordError(bot.id, e));
+    client.on(import_discord14.Events.ShardError, (e) => void recordError(bot.id, e));
+    client.on(import_discord14.Events.ShardDisconnect, () => logger.warn({ botId: bot.id }, "gateway terputus \u2014 discord.js reconnect otomatis"));
     logger.info({ botId: this.botId }, "runner: memanggil client.login");
     await client.login(token);
     logger.info({ botId: this.botId }, "runner: client.login selesai");

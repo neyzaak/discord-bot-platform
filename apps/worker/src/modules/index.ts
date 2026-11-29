@@ -1,3 +1,4 @@
+import { chatStreakModule } from './chatstreak';
 import { customcmdModule } from './customcmd';
 import { economyModule } from './economy';
 import { ktpModule } from './ktp';
@@ -14,6 +15,6 @@ import type { BotModule } from './types';
 
 export const MODULES: BotModule[] = [
   welcomeModule, moderationModule, ticketsModule, loggingModule,
-  utilitiesModule, customcmdModule, levelingModule, economyModule, quizModule, quotesModule, ktpModule, wizzyModule,
+  utilitiesModule, customcmdModule, levelingModule, economyModule, quizModule, quotesModule, ktpModule, wizzyModule, chatStreakModule,
 ];
 export type { BotModule, CommandContext, ModuleCommand, ModuleCtx } from './types';
