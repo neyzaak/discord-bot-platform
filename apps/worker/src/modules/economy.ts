@@ -54,6 +54,8 @@ const balance: ModuleCommand = {
   },
 };
 
+const DAY = 24 * 3600 * 1000;
+
 const daily: ModuleCommand = {
   name: 'daily', description: 'Klaim hadiah harian', args: [],
   buildSlash: () => new SlashCommandBuilder().setName('daily').setDescription('Klaim hadiah harian').toJSON(),
@@ -62,18 +64,22 @@ const daily: ModuleCommand = {
     const config = cfg(ctx.config);
     const row = await getRow(ctx.botId, ctx.guild.id, ctx.user.id);
     const last = row?.lastDailyAt?.getTime() ?? 0;
-    if (Date.now() - last < 24 * 3600 * 1000) {
-      const nextAt = Math.floor((last + 24 * 3600 * 1000) / 1000);
+    const now = Date.now();
+    if (now - last < DAY) {
+      const nextAt = Math.floor((last + DAY) / 1000);
       return ctx.reply(`⏳ Sudah klaim hari ini. Kembali <t:${nextAt}:R>.`);
     }
-    const now = new Date();
+    const since = last ? now - last : DAY;
+    const streak = since < 2 * DAY ? Math.min((row?.dailyStreak ?? 0) + 1, 9999) : 1;
+    const reward = (config.dailyAmount ?? 100) + streak * 10;
+    const nowDate = new Date(now);
     await db.insert(guildMembers)
-      .values({ botId: ctx.botId, discordGuildId: ctx.guild.id, discordUserId: ctx.user.id, balance: config.dailyAmount ?? 100, lastDailyAt: now })
+      .values({ botId: ctx.botId, discordGuildId: ctx.guild.id, discordUserId: ctx.user.id, balance: reward, lastDailyAt: nowDate, dailyStreak: streak })
       .onConflictDoUpdate({
         target: [guildMembers.botId, guildMembers.discordGuildId, guildMembers.discordUserId],
-        set: { balance: sql`${guildMembers.balance} + ${config.dailyAmount ?? 100}`, lastDailyAt: now },
+        set: { balance: sql`${guildMembers.balance} + ${reward}`, lastDailyAt: nowDate, dailyStreak: streak },
       });
-    await ctx.reply(`🎁 Daily klaim: +${fmt(config.dailyAmount ?? 100, config.currencyName ?? 'koin')}`);
+    await ctx.reply(`🎁 Daily klaim: +${fmt(reward, config.currencyName ?? 'koin')}\n🔥 Streak: **${streak}** hari`);
   },
 };
 
