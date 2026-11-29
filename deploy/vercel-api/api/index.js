@@ -51702,7 +51702,8 @@ var MODULE_NAMES = [
   "quiz",
   "quotes",
   "ktp",
-  "wizzy"
+  "wizzy",
+  "chatstreak"
 ];
 var snowflakeOrEmpty = external_exports.string().regex(/^(\d{5,25})?$/, "harus ID Discord (angka) atau kosong");
 var welcomeConfigSchema = external_exports.object({
@@ -51870,6 +51871,9 @@ var wizzyConfigSchema = external_exports.object({
   covenCost: external_exports.number().int().min(0).max(1e6).default(5e3),
   covenMax: external_exports.number().int().min(1).max(200).default(20)
 }).passthrough();
+var chatStreakConfigSchema = external_exports.object({
+  enabled: external_exports.boolean().default(true)
+}).passthrough();
 var moduleSchemas = {
   welcome: welcomeConfigSchema,
   moderation: moderationConfigSchema,
@@ -51883,7 +51887,8 @@ var moduleSchemas = {
   quiz: quizConfigSchema,
   quotes: quotesConfigSchema,
   ktp: external_exports.object({}).passthrough().optional(),
-  wizzy: wizzyConfigSchema
+  wizzy: wizzyConfigSchema,
+  chatstreak: chatStreakConfigSchema
 };
 var guildConfigSchema = external_exports.object({
   welcome: welcomeConfigSchema.optional(),
@@ -51898,7 +51903,8 @@ var guildConfigSchema = external_exports.object({
   quiz: quizConfigSchema.optional(),
   quotes: quotesConfigSchema.optional(),
   ktp: external_exports.object({}).passthrough().optional(),
-  wizzy: wizzyConfigSchema.optional()
+  wizzy: wizzyConfigSchema.optional(),
+  chatstreak: chatStreakConfigSchema.optional()
 });
 var botLevelConfigSchema = external_exports.object({
   modules: external_exports.array(external_exports.enum(MODULE_NAMES)).default([])
@@ -58688,9 +58694,11 @@ var guildMembers = pgTable("guild_members", {
   level: integer("level").notNull().default(0),
   balance: integer("balance").notNull().default(0),
   quizScore: integer("quiz_score").notNull().default(0),
+  chatStreak: integer("chat_streak").notNull().default(0),
   lastXpAt: timestamp("last_xp_at", { withTimezone: true }),
   lastDailyAt: timestamp("last_daily_at", { withTimezone: true }),
   lastWorkAt: timestamp("last_work_at", { withTimezone: true }),
+  lastChatAt: timestamp("last_chat_at", { withTimezone: true }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow()
 }, (t) => [uniqueIndex("guild_members_uq").on(t.botId, t.discordGuildId, t.discordUserId)]);
 var wizzyUsers = pgTable("wizzy_users", {
