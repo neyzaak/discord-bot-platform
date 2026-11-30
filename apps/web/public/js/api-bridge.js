@@ -447,7 +447,7 @@
   }
 
   function wireCommands() {
-    const map = { ban: 'moderation', kick: 'moderation', mute: 'moderation', purge: 'moderation', meme: 'utilities', '8ball': 'utilities', trivia: 'quiz', userinfo: 'utilities', serverinfo: 'utilities', chatstreak: 'chatstreak', chatleaderboard: 'chatstreak' };
+    const map = { ban: 'moderation', kick: 'moderation', mute: 'moderation', purge: 'moderation', meme: 'utilities', '8ball': 'utilities', trivia: 'quiz', userinfo: 'utilities', serverinfo: 'utilities', chatstreak: 'chatstreak', chatleaderboard: 'chatstreak', quote: 'quotes', quotes: 'quotes' };
     $$('.command-card').forEach((card) => {
       const name = ($('.cmd-name', card)?.textContent || '').replace(/[^a-z0-9]/gi, '').toLowerCase();
       const mod = map[name];
