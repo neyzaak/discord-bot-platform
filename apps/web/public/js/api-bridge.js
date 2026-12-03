@@ -580,12 +580,29 @@
 
   function wireQuickActions() {
     const restart = $('.quick-action[data-action="restart"]');
-    if (!restart) return;
-    const clone = restart.cloneNode(true);
-    restart.replaceWith(clone);
-    clone.addEventListener('click', () => {
+    const toggle = $('.quick-action[data-action="toggle-status"]');
+    if (!restart || !toggle) return;
+
+    // Update toggle button based on current status
+    const isPaused = bot?.status === 'paused';
+    toggle.querySelector('i').className = isPaused ? 'fas fa-play' : 'fas fa-pause';
+    toggle.querySelector('.qa-icon').className = isPaused ? 'qa-icon green' : 'qa-icon orange';
+    toggle.querySelector('span').textContent = isPaused ? 'Resume Bot' : 'Pause Bot';
+
+    const restartClone = restart.cloneNode(true);
+    restart.replaceWith(restartClone);
+    restartClone.addEventListener('click', () => {
       if (!confirm(`Restart bot ${bot?.name || ''}?`)) return;
       void patchBot({ status: bot?.status || 'running' });
+    });
+
+    const toggleClone = toggle.cloneNode(true);
+    toggle.replaceWith(toggleClone);
+    toggleClone.addEventListener('click', () => {
+      const nextStatus = bot?.status === 'paused' ? 'running' : 'paused';
+      const action = nextStatus === 'paused' ? 'pause' : 'resume';
+      if (!confirm(`${action.charAt(0).toUpperCase() + action.slice(1)} bot ${bot?.name || ''}?`)) return;
+      void patchBot({ status: nextStatus });
     });
   }
 

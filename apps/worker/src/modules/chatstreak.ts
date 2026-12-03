@@ -9,6 +9,7 @@ import type { BotModule, ModuleCommand, ModuleCtx } from './types';
 const ACCENT = 0xffd700;
 const DAY_MS = 24 * 3600 * 1000;
 const TARGET_BOT_NAME = 'Bot Geng Sulawesi';
+const MAX_STREAK = Number.MAX_SAFE_INTEGER; // effectively infinite
 
 const memberKey = (botId: number, guildId: string, userId: string) =>
   and(eq(guildMembers.botId, botId), eq(guildMembers.discordGuildId, guildId), eq(guildMembers.discordUserId, userId));
@@ -37,7 +38,8 @@ async function onChat(ctx: ModuleCtx, message: Message): Promise<void> {
   }
 
   const since = lastChat ? now - lastChat : DAY_MS;
-  const streak = since < 2 * DAY_MS ? Math.min((row?.chatStreak ?? 0) + 1, 9999) : 1;
+  const prevStreak = row?.chatStreak ?? 0;
+  const streak = since < 2 * DAY_MS ? Math.min(prevStreak + 1, MAX_STREAK) : 1;
 
   await db.insert(guildMembers)
     .values({ botId: ctx.botId, discordGuildId: message.guild.id, discordUserId: message.author.id, chatStreak: streak, lastChatAt: new Date(now) })
@@ -45,6 +47,25 @@ async function onChat(ctx: ModuleCtx, message: Message): Promise<void> {
       target: [guildMembers.botId, guildMembers.discordGuildId, guildMembers.discordUserId],
       set: { chatStreak: streak, lastChatAt: new Date(now) },
     });
+
+  // Notify on streak change (DM only, fallback to silent if DM fails)
+  const sendPrivate = async (content: string) => {
+    try {
+      await message.author.send(content);
+    } catch {
+      // DM blocked — skip notification entirely
+    }
+  };
+
+  if (streak > 1) {
+    await sendPrivate(`🔥 Streak kamu hari ini **${streak.toLocaleString()}**`);
+  } else if (streak === 1) {
+    if (prevStreak === 0) {
+      await sendPrivate(`🔥 Streak kamu hari ini **1**`);
+    } else {
+      await sendPrivate(`💔 Yahh, streak kamu telah pecah 💔\nSekarang streak: **1**`);
+    }
+  }
 }
 
 async function streakEmbed(botId: number, guildId: string, targetUserId: string, targetTag: string): Promise<APIEmbed> {
@@ -56,7 +77,7 @@ async function streakEmbed(botId: number, guildId: string, targetUserId: string,
     title: `🔥 Chat Streak ${targetTag}`,
     color: ACCENT,
     fields: [
-      { name: 'Streak Saat Ini', value: `**${streak}** / 9999 hari`, inline: true },
+      { name: 'Streak Saat Ini', value: `**${streak.toLocaleString()}** hari`, inline: true },
       { name: 'Terakhir Chat', value: lastChat, inline: true },
     ],
     footer: { text: 'Chat setiap hari untuk mempertahankan streak!' },
@@ -90,7 +111,7 @@ const streakLeaderboard: ModuleCommand = {
 
     const lines = rows.map((r, i) => {
       const medal = i === 0 ? '🥇' : i === 1 ? '🥈' : i === 2 ? '🥉' : `**${i + 1}.**`;
-      return `${medal} <@${r.discordUserId}> — 🔥 **${r.chatStreak}** hari`;
+      return `${medal} <@${r.discordUserId}> — 🔥 **${r.chatStreak.toLocaleString()}** hari`;
     });
 
     await ctx.reply({

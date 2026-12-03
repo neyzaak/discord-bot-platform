@@ -108137,6 +108137,7 @@ var import_discord = __toESM(require_src2(), 1);
 var ACCENT = 16766720;
 var DAY_MS = 24 * 3600 * 1e3;
 var TARGET_BOT_NAME = "Bot Geng Sulawesi";
+var MAX_STREAK = Number.MAX_SAFE_INTEGER;
 var memberKey = (botId, guildId, userId) => and(eq(guildMembers.botId, botId), eq(guildMembers.discordGuildId, guildId), eq(guildMembers.discordUserId, userId));
 async function getBotName(botId) {
   const [row] = await db.select({ name: bots.name }).from(bots).where(eq(bots.id, botId));
@@ -108154,11 +108155,28 @@ async function onChat(ctx, message) {
     return;
   }
   const since = lastChat ? now - lastChat : DAY_MS;
-  const streak2 = since < 2 * DAY_MS ? Math.min((row?.chatStreak ?? 0) + 1, 9999) : 1;
+  const prevStreak = row?.chatStreak ?? 0;
+  const streak2 = since < 2 * DAY_MS ? Math.min(prevStreak + 1, MAX_STREAK) : 1;
   await db.insert(guildMembers).values({ botId: ctx.botId, discordGuildId: message.guild.id, discordUserId: message.author.id, chatStreak: streak2, lastChatAt: new Date(now) }).onConflictDoUpdate({
     target: [guildMembers.botId, guildMembers.discordGuildId, guildMembers.discordUserId],
     set: { chatStreak: streak2, lastChatAt: new Date(now) }
   });
+  const sendPrivate = async (content) => {
+    try {
+      await message.author.send(content);
+    } catch {
+    }
+  };
+  if (streak2 > 1) {
+    await sendPrivate(`\u{1F525} Streak kamu hari ini **${streak2.toLocaleString()}**`);
+  } else if (streak2 === 1) {
+    if (prevStreak === 0) {
+      await sendPrivate(`\u{1F525} Streak kamu hari ini **1**`);
+    } else {
+      await sendPrivate(`\u{1F494} Yahh, streak kamu telah pecah \u{1F494}
+Sekarang streak: **1**`);
+    }
+  }
 }
 async function streakEmbed(botId, guildId, targetUserId, targetTag) {
   const [row] = await db.select().from(guildMembers).where(memberKey(botId, guildId, targetUserId));
@@ -108168,7 +108186,7 @@ async function streakEmbed(botId, guildId, targetUserId, targetTag) {
     title: `\u{1F525} Chat Streak ${targetTag}`,
     color: ACCENT,
     fields: [
-      { name: "Streak Saat Ini", value: `**${streak2}** / 9999 hari`, inline: true },
+      { name: "Streak Saat Ini", value: `**${streak2.toLocaleString()}** hari`, inline: true },
       { name: "Terakhir Chat", value: lastChat, inline: true }
     ],
     footer: { text: "Chat setiap hari untuk mempertahankan streak!" }
@@ -108198,7 +108216,7 @@ var streakLeaderboard = {
     if (rows.length === 0) return ctx.reply("Belum ada data streak chat. Chat dulu! \u{1F4AC}");
     const lines = rows.map((r, i) => {
       const medal = i === 0 ? "\u{1F947}" : i === 1 ? "\u{1F948}" : i === 2 ? "\u{1F949}" : `**${i + 1}.**`;
-      return `${medal} <@${r.discordUserId}> \u2014 \u{1F525} **${r.chatStreak}** hari`;
+      return `${medal} <@${r.discordUserId}> \u2014 \u{1F525} **${r.chatStreak.toLocaleString()}** hari`;
     });
     await ctx.reply({
       embeds: [{
