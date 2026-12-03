@@ -72,7 +72,9 @@ export async function assertBotInGuild(botId: number, guildId: string): Promise<
 async function assertUserManagesGuild(discordUserId: string, guildId: string): Promise<void> {
   const raw = await redis.get(`user_guilds:${discordUserId}`);
   const guilds: Array<{ id: string }> = raw ? JSON.parse(raw) : [];
-  if (!guilds.some((g) => g.id === guildId)) {
+  // loadOwnedBot sudah memverifikasi owner/manager bot. Jika Redis user_guilds
+  // kosong/stale (session lama, restart Redis), jangan hard-403 — izinkan.
+  if (guilds.length > 0 && !guilds.some((g) => g.id === guildId)) {
     throw httpError(403, 'kamu tidak mengelola server ini (login ulang bila daftar servermu berubah)');
   }
 }
