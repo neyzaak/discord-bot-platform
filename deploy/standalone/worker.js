@@ -108161,19 +108161,21 @@ async function onChat(ctx, message) {
     target: [guildMembers.botId, guildMembers.discordGuildId, guildMembers.discordUserId],
     set: { chatStreak: streak2, lastChatAt: new Date(now) }
   });
-  const sendPrivate = async (content) => {
+  const sendTemp = async (content) => {
     try {
-      await message.author.send(content);
+      const msg = await message.reply({ content, allowedMentions: { repliedUser: false } });
+      setTimeout(() => msg.delete().catch(() => {
+      }), 3e3);
     } catch {
     }
   };
   if (streak2 > 1) {
-    await sendPrivate(`\u{1F525} Streak kamu hari ini **${streak2.toLocaleString()}**`);
+    await sendTemp(`\u{1F525} Streak kamu hari ini **${streak2.toLocaleString()}**`);
   } else if (streak2 === 1) {
     if (prevStreak === 0) {
-      await sendPrivate(`\u{1F525} Streak kamu hari ini **1**`);
+      await sendTemp(`\u{1F525} Streak kamu hari ini **1**`);
     } else {
-      await sendPrivate(`\u{1F494} Yahh, streak kamu telah pecah \u{1F494}
+      await sendTemp(`\u{1F494} Yahh, streak kamu telah pecah \u{1F494}
 Sekarang streak: **1**`);
     }
   }

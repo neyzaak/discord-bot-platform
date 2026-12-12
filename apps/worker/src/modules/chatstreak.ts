@@ -48,22 +48,23 @@ async function onChat(ctx: ModuleCtx, message: Message): Promise<void> {
       set: { chatStreak: streak, lastChatAt: new Date(now) },
     });
 
-  // Notify on streak change (DM only, fallback to silent if DM fails)
-  const sendPrivate = async (content: string) => {
+  // Notify on streak change (channel message, auto-delete after 3 detik)
+  const sendTemp = async (content: string) => {
     try {
-      await message.author.send(content);
+      const msg = await message.reply({ content, allowedMentions: { repliedUser: false } });
+      setTimeout(() => msg.delete().catch(() => {}), 3000);
     } catch {
-      // DM blocked — skip notification entirely
+      // reply/delete gagal — skip notifikasi
     }
   };
 
   if (streak > 1) {
-    await sendPrivate(`🔥 Streak kamu hari ini **${streak.toLocaleString()}**`);
+    await sendTemp(`🔥 Streak kamu hari ini **${streak.toLocaleString()}**`);
   } else if (streak === 1) {
     if (prevStreak === 0) {
-      await sendPrivate(`🔥 Streak kamu hari ini **1**`);
+      await sendTemp(`🔥 Streak kamu hari ini **1**`);
     } else {
-      await sendPrivate(`💔 Yahh, streak kamu telah pecah 💔\nSekarang streak: **1**`);
+      await sendTemp(`💔 Yahh, streak kamu telah pecah 💔\nSekarang streak: **1**`);
     }
   }
 }
