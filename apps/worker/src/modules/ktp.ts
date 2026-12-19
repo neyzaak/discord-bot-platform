@@ -1,10 +1,9 @@
-﻿import {
-  AttachmentBuilder, GatewayIntentBits, SlashCommandBuilder,
-  type APIEmbed, type GuildMember,
-} from 'discord.js';
-import { and, eq, sql } from 'drizzle-orm';
+﻿import { and, eq, sql } from 'drizzle-orm';
 import { botConfigs, db, logger, recordError } from '@platform/core';
 import type { BotModule, CommandContext, ModuleCommand } from './types';
+import { createStringOption, createUserOption, type CommandDeclareOptions } from 'seyfert';
+import { AttachmentBuilder } from 'seyfert';
+import type { APIEmbed, GuildMember, User } from 'seyfert';
 
 let canvasMod: { createCanvas: (w: number, h: number) => any; loadImage: (url: string) => Promise<any> } | null = null;
 try {
@@ -71,7 +70,6 @@ function spacedCentered(ctx: any, text: string, centerX: number, y: number, spac
 }
 
 async function getKtp(botId: number, guildId: string, userId: string): Promise<KtpData | undefined> {
-  // Ambil hanya data KTP, bukan seluruh config (bank soal quiz bisa 1+ MB).
   const [row] = await db.select({
     ktp: sql<Record<string, KtpData>>`${botConfigs.data}->'ktp'`.as('ktp'),
   }).from(botConfigs)
@@ -80,7 +78,6 @@ async function getKtp(botId: number, guildId: string, userId: string): Promise<K
 }
 
 async function setKtp(botId: number, guildId: string, userId: string, patch: Partial<KtpData>): Promise<void> {
-  // Update satu entri KTP lewat jsonb — tanpa menarik/menimpa seluruh config.
   const patchJson = JSON.stringify(patch);
   const updated = await db.update(botConfigs)
     .set({
@@ -101,7 +98,7 @@ async function setKtp(botId: number, guildId: string, userId: string, patch: Par
   }
 }
 
-async function renderKtp(user: any, guildName: string, data: KtpData): Promise<Buffer> {
+async function renderKtp(user: User, guildName: string, data: KtpData): Promise<Buffer> {
   const canvas = createCanvas(W, H);
   const ctx = canvas.getContext('2d');
 
@@ -200,7 +197,7 @@ async function renderKtp(user: any, guildName: string, data: KtpData): Promise<B
   const cx = px + pw / 2, cy = py + 168;
   let avatarDrawn = false;
   try {
-    const img = await loadImage(user.displayAvatarURL({ extension: 'png', size: 512 }));
+    const img = await loadImage(user.avatarURL({ extension: 'png', size: 512 }));
     const r = 66;
     ctx.save();
     ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.clip();
@@ -232,11 +229,11 @@ async function renderKtp(user: any, guildName: string, data: KtpData): Promise<B
   return canvas.toBuffer('image/png');
 }
 
-async function sendKtp(ctx: CommandContext, guildName: string, targetUser: CommandContext['user'], targetId: string, data: KtpData): Promise<unknown> {
+async function sendKtp(ctx: CommandContext, guildName: string, targetUser: User, targetId: string, data: KtpData): Promise<unknown> {
   if (canvasMod) {
     try {
       const buffer = await renderKtp(targetUser, guildName, data);
-      return ctx.reply({ files: [new AttachmentBuilder(buffer, { name: 'ktp.png' })] });
+      return ctx.reply({ files: [new AttachmentBuilder({ filename: 'ktp.png' }).setFile('buffer', buffer)] });
     } catch (e) {
       await recordError(ctx.botId, e);
     }
@@ -308,7 +305,8 @@ function parseKtpPairs(text: string): { patch: Partial<KtpData>; changed: string
 }
 
 const ktpSet: ModuleCommand = {
-  name: 'ktpset', description: 'Isi data KTP kamu (bisa beberapa field sekaligus)',
+  name: 'ktpset',
+  description: 'Isi data KTP kamu (bisa beberapa field sekaligus)',
   defer: true,
   publicReply: true,
   args: [
@@ -323,24 +321,26 @@ const ktpSet: ModuleCommand = {
     { name: 'pekerjaan', type: 'string' },
     { name: 'status', type: 'string' },
   ],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('ktpset').setDescription('Isi data KTP kamu (bisa beberapa field sekaligus)')
-    .addStringOption((o) => o.setName('nama').setDescription('Nama lengkap'))
-    .addStringOption((o) => o.setName('tempat').setDescription('Tempat lahir'))
-    .addStringOption((o) => o.setName('tgllahir').setDescription('Tanggal lahir, cth: 18 Agustus 2010'))
-    .addStringOption((o) => o.setName('gender').setDescription('Jenis kelamin').addChoices(...GENDERS))
-    .addStringOption((o) => o.setName('kota').setDescription('Kota/Kabupaten'))
-    .addStringOption((o) => o.setName('agama').setDescription('Agama').addChoices(...AGAMAS))
-    .addStringOption((o) => o.setName('pekerjaan').setDescription('Pekerjaan'))
-    .addStringOption((o) => o.setName('status').setDescription('Status, cth: Jomblo'))
-    .toJSON(),
-  async execute(ctx, args) {
+  declare: (): any => ({
+    name: 'ktpset',
+    description: 'Isi data KTP kamu (bisa beberapa field sekaligus)',
+    options: [
+      { name: 'nama', description: 'Nama lengkap', type: 3 },
+      { name: 'tempat', description: 'Tempat lahir', type: 3 },
+      { name: 'tgllahir', description: 'Tanggal lahir, cth: 18 Agustus 2010', type: 3 },
+      { name: 'gender', description: 'Jenis kelamin', type: 3, choices: GENDERS },
+      { name: 'kota', description: 'Kota/Kabupaten', type: 3 },
+      { name: 'agama', description: 'Agama', type: 3, choices: AGAMAS },
+      { name: 'pekerjaan', description: 'Pekerjaan', type: 3 },
+      { name: 'status', description: 'Status, cth: Jomblo', type: 3 },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild || !ctx.user) return ctx.reply('❌ Hanya di server.');
 
     const patch: Partial<KtpData> = {};
     const changed: string[] = [];
     for (const key of Object.keys(LABELS) as Array<keyof KtpData>) {
-      // Nama opsi slash selalu huruf kecil (tglLahir -> tgllahir).
       const v = String(args[key.toLowerCase()] ?? '').trim();
       if (!v) continue;
       patch[key] = v;
@@ -368,14 +368,19 @@ const ktpSet: ModuleCommand = {
 };
 
 const ktpView: ModuleCommand = {
-  name: 'ktp', description: 'Lihat KTP kamu atau user lain',
+  name: 'ktp',
+  description: 'Lihat KTP kamu atau user lain',
   defer: true,
   publicReply: true,
   args: [{ name: 'user', type: 'user' }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('ktp').setDescription('Lihat KTP')
-    .addUserOption((o) => o.setName('user').setDescription('User (kosong = dirimu)')).toJSON(),
-  async execute(ctx, args) {
+  declare: (): any => ({
+    name: 'ktp',
+    description: 'Lihat KTP',
+    options: [
+      { name: 'user', description: 'User (kosong = dirimu)', type: 6, required: false },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild || !ctx.user) return ctx.reply('❌ Hanya di server.');
     const targetMember = args.user as GuildMember | null;
     const targetId = targetMember?.id ?? ctx.user.id;
@@ -387,6 +392,6 @@ const ktpView: ModuleCommand = {
 
 export const ktpModule: BotModule = {
   name: 'ktp',
-  intents: [GatewayIntentBits.Guilds],
+  intents: ['Guilds'],
   commands: [ktpView, ktpSet],
 };

@@ -3,19 +3,21 @@ import { eq } from 'drizzle-orm';
 import {
   BOTS_CHANNEL, bots, createRedis, db, env, logger, recordError,
 } from '@platform/core';
-import { BotRunner } from './runner';
+import { createBotClient, startBotClient, stopBotClient } from './seyfert-runner';
+import { Client } from 'seyfert';
 
 // ponytail: satu proses worker untuk semua bot; sharding/multi-proses jika jumlah bot ribuan
-const runners = new Map<number, BotRunner>();
+const clients = new Map<number, Client>();
 const attempts = new Map<number, number>();
 
 async function startBot(botId: number): Promise<void> {
   await stopBot(botId);
-  const runner = new BotRunner(botId);
-  runners.set(botId, runner);
+  const client = await createBotClient(botId);
+  const token = (client as any).botData.tokenEncrypted;
+  clients.set(botId, client);
   try {
     logger.info({ botId }, 'startBot: panggil runner.start');
-    await runner.start();
+    await startBotClient(client, token);
     logger.info({ botId }, 'startBot: runner.start selesai');
     attempts.delete(botId);
     logger.info({ botId }, 'runner aktif');
@@ -24,8 +26,7 @@ async function startBot(botId: number): Promise<void> {
     await recordError(botId, e);
     if (/invalid token/i.test(msg)) {
       logger.error({ botId }, 'token bot invalid — runner dihentikan (perbarui token lewat dashboard)');
-      await runner.stop();
-      runners.delete(botId);
+      await stopBot(botId);
       return;
     }
     const n = Math.min((attempts.get(botId) ?? 0) + 1, 6);
@@ -33,16 +34,16 @@ async function startBot(botId: number): Promise<void> {
     const delay = Math.min(1000 * 2 ** n, 60_000);
     logger.warn({ botId, delay }, `gagal start runner — ulang dalam ${delay}ms`);
     setTimeout(() => {
-      if (runners.get(botId) === runner) void startBot(botId);
+      if (clients.get(botId) === client) void startBot(botId);
     }, delay);
   }
 }
 
 async function stopBot(botId: number): Promise<void> {
-  const runner = runners.get(botId);
-  if (!runner) return;
-  runners.delete(botId);
-  await runner.stop().catch((e) => logger.error({ err: e, botId }, 'stop runner gagal'));
+  const client = clients.get(botId);
+  if (!client) return;
+  clients.delete(botId);
+  await stopBotClient(client).catch((e) => logger.error({ err: e, botId }, 'stop runner gagal'));
 }
 
 async function reloadBot(botId: number): Promise<void> {
@@ -75,7 +76,7 @@ async function main(): Promise<void> {
 
   const shutdown = async () => {
     logger.info('worker dimatikan — membersihkan...');
-    for (const id of [...runners.keys()]) await stopBot(id);
+    for (const id of [...clients.keys()]) await stopBot(id);
     process.exit(0);
   };
   process.on('SIGINT', () => void shutdown());

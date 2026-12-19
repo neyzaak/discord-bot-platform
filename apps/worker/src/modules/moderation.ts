@@ -1,15 +1,21 @@
-import {
-  GatewayIntentBits, PermissionFlagsBits, SlashCommandBuilder,
-  type GuildMember,
-} from 'discord.js';
 import { recordError } from '@platform/core';
-import type { BotModule, CommandContext, ModuleCommand } from './types';
+import type { BotModule, CommandContext, ModuleCommand, Member, APIEmbed } from './types';
 
-function hasGate(member: GuildMember | null, config: Record<string, unknown>, perm: bigint): boolean {
+const PERM_KICK = 0x00000002n;        // KickMembers
+const PERM_BAN = 0x00000004n;         // BanMembers
+const PERM_MODERATE = 0x00000400n;    // ModerateMembers
+const PERM_MANAGE_MSG = 0x00002000n;  // ManageMessages
+
+function hasGate(member: Member | null, config: Record<string, unknown>, perm: bigint): boolean {
   if (!member) return false;
   const modRole = config.moderatorRoleId;
-  if (typeof modRole === 'string' && modRole && member.roles.cache.has(modRole)) return true;
-  return member.permissions.has(perm);
+  if (typeof modRole === 'string' && modRole) {
+    const roles = member.roles as any;
+    if (roles && typeof roles.has === 'function' && roles.has(modRole)) return true;
+  }
+  const perms = (member as any).permissions;
+  if (perms && typeof perms.has === 'function') return perms.has(perm);
+  return false;
 }
 
 function guard(ctx: CommandContext, perm: bigint): string | null {
@@ -18,39 +24,46 @@ function guard(ctx: CommandContext, perm: bigint): string | null {
   return null;
 }
 
-function aboveTarget(ctx: CommandContext, target: GuildMember): boolean {
+function aboveTarget(ctx: CommandContext, target: Member): boolean {
   if (!ctx.guild || !ctx.member) return false;
-  return ctx.member.id === ctx.guild.ownerId || ctx.member.roles.highest.comparePositionTo(target.roles.highest) > 0;
+  if (ctx.member.id === ctx.guild.ownerId) return true;
+  const executorHighest = (ctx.member.roles as any).highest;
+  const targetHighest = (target.roles as any).highest;
+  if (executorHighest && targetHighest && typeof executorHighest.comparePositionTo === 'function') {
+    return executorHighest.comparePositionTo(targetHighest) > 0;
+  }
+  return false;
 }
 
 async function sendModLog(ctx: CommandContext, title: string, description: string): Promise<void> {
   const channelId = ctx.config.modLogChannelId;
   if (typeof channelId !== 'string' || !channelId) return;
   const channel = await ctx.client.channels.fetch(channelId).catch(() => null);
-  if (!channel?.isTextBased() || !('send' in channel)) return;
-  await channel.send({ embeds: [{ title, description, color: 0xed4245 }] }).catch((e) => recordError(ctx.botId, e));
+  if (!channel || !('send' in channel)) return;
+  await (channel as any).send({ embeds: [{ title, description, color: 0xed4245 }] }).catch((e: unknown) => recordError(ctx.botId, e));
 }
-
-const userArg = { name: 'user', type: 'user' as const };
-const reasonArg = { name: 'reason', type: 'string' as const };
 
 const kick: ModuleCommand = {
   name: 'kick',
   description: 'Kick member dari server',
-  requiredPermission: PermissionFlagsBits.KickMembers,
-  args: [userArg, { ...reasonArg, rest: true }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('kick').setDescription('Kick member dari server')
-    .addUserOption((o) => o.setName('user').setDescription('Member yang di-kick').setRequired(true))
-    .addStringOption((o) => o.setName('reason').setDescription('Alasan'))
-    .toJSON(),
-  async execute(ctx, args) {
-    const denied = guard(ctx, PermissionFlagsBits.KickMembers);
+  requiredPermission: PERM_KICK,
+  args: [{ name: 'user', type: 'user' }, { name: 'reason', type: 'string', rest: true }],
+  declare: (): any => ({
+    name: 'kick',
+    description: 'Kick member dari server',
+    options: [
+      { name: 'user', description: 'Member yang di-kick', type: 6, required: true },
+      { name: 'reason', description: 'Alasan', type: 3, required: false },
+    ],
+  }),
+  async run(ctx, args) {
+    const denied = guard(ctx, PERM_KICK);
     if (denied) return ctx.reply(denied);
-    const target = args.user as GuildMember | null;
+    const target = args.user as Member | null;
     if (!target) return ctx.reply('❌ Member tidak ditemukan.');
     if (!aboveTarget(ctx, target)) return ctx.reply('❌ Posisi rolemu harus di atas target.');
-    if (!target.kickable) return ctx.reply('❌ Saya tidak bisa kick member itu (cek role/hierarki bot).');
+    const kickable = (target as any).kickable ?? true;
+    if (!kickable) return ctx.reply('❌ Saya tidak bisa kick member itu (cek role/hierarki bot).');
     const reason = String(args.reason ?? '');
     await target.kick(reason ? `${reason} — oleh ${ctx.user.tag}` : `oleh ${ctx.user.tag}`);
     await ctx.reply(`✅ **${target.user.tag}** di-kick.${reason ? `\nAlasan: ${reason}` : ''}`);
@@ -61,20 +74,24 @@ const kick: ModuleCommand = {
 const ban: ModuleCommand = {
   name: 'ban',
   description: 'Ban member dari server',
-  requiredPermission: PermissionFlagsBits.BanMembers,
-  args: [userArg, { ...reasonArg, rest: true }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('ban').setDescription('Ban member dari server')
-    .addUserOption((o) => o.setName('user').setDescription('Member yang di-ban').setRequired(true))
-    .addStringOption((o) => o.setName('reason').setDescription('Alasan'))
-    .toJSON(),
-  async execute(ctx, args) {
-    const denied = guard(ctx, PermissionFlagsBits.BanMembers);
+  requiredPermission: PERM_BAN,
+  args: [{ name: 'user', type: 'user' }, { name: 'reason', type: 'string', rest: true }],
+  declare: (): any => ({
+    name: 'ban',
+    description: 'Ban member dari server',
+    options: [
+      { name: 'user', description: 'Member yang di-ban', type: 6, required: true },
+      { name: 'reason', description: 'Alasan', type: 3, required: false },
+    ],
+  }),
+  async run(ctx, args) {
+    const denied = guard(ctx, PERM_BAN);
     if (denied) return ctx.reply(denied);
-    const target = args.user as GuildMember | null;
+    const target = args.user as Member | null;
     if (!target) return ctx.reply('❌ Member tidak ditemukan.');
     if (!aboveTarget(ctx, target)) return ctx.reply('❌ Posisi rolemu harus di atas target.');
-    if (!target.bannable) return ctx.reply('❌ Saya tidak bisa ban member itu (cek role/hierarki bot).');
+    const bannable = (target as any).bannable ?? true;
+    if (!bannable) return ctx.reply('❌ Saya tidak bisa ban member itu (cek role/hierarki bot).');
     const reason = String(args.reason ?? '');
     await target.ban({ reason: reason ? `${reason} — oleh ${ctx.user.tag}` : `oleh ${ctx.user.tag}` });
     await ctx.reply(`✅ **${target.user.tag}** di-ban.${reason ? `\nAlasan: ${reason}` : ''}`);
@@ -84,57 +101,63 @@ const ban: ModuleCommand = {
 
 const timeout: ModuleCommand = {
   name: 'timeout',
-  description: 'Beri timeout pada member (detik)',
-  requiredPermission: PermissionFlagsBits.ModerateMembers,
-  args: [userArg, { name: 'duration', type: 'int' }, { ...reasonArg, rest: true }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('timeout').setDescription('Beri timeout pada member')
-    .addUserOption((o) => o.setName('user').setDescription('Member yang di-timeout').setRequired(true))
-    .addIntegerOption((o) => o.setName('duration').setDescription('Durasi dalam detik (maks 28 hari)')
-      .setMinValue(10).setMaxValue(2_419_200).setRequired(true))
-    .addStringOption((o) => o.setName('reason').setDescription('Alasan'))
-    .toJSON(),
-  async execute(ctx, args) {
-    const denied = guard(ctx, PermissionFlagsBits.ModerateMembers);
+  description: 'Timeout member (mute sementara)',
+  requiredPermission: PERM_MODERATE,
+  args: [{ name: 'user', type: 'user' }, { name: 'duration', type: 'int' }, { name: 'reason', type: 'string', rest: true }],
+  declare: (): any => ({
+    name: 'timeout',
+    description: 'Timeout member (mute sementara)',
+    options: [
+      { name: 'user', description: 'Member yang di-timeout', type: 6, required: true },
+      { name: 'duration', description: 'Durasi dalam menit (max 40320 = 28 hari)', type: 4, required: true, min_value: 1, max_value: 40320 },
+      { name: 'reason', description: 'Alasan', type: 3, required: false },
+    ],
+  }),
+  async run(ctx, args) {
+    const denied = guard(ctx, PERM_MODERATE);
     if (denied) return ctx.reply(denied);
-    const target = args.user as GuildMember | null;
+    const target = args.user as Member | null;
     if (!target) return ctx.reply('❌ Member tidak ditemukan.');
     if (!aboveTarget(ctx, target)) return ctx.reply('❌ Posisi rolemu harus di atas target.');
-    if (!target.moderatable) return ctx.reply('❌ Saya tidak bisa memberi timeout pada member itu.');
-    const sec = Number(args.duration ?? 0);
-    if (!Number.isFinite(sec) || sec < 10 || sec > 2_419_200) return ctx.reply('❌ Durasi 10–2419200 detik (maks 28 hari).');
+    const minutes = Number(args.duration ?? 10);
+    const ms = minutes * 60_000;
     const reason = String(args.reason ?? '');
-    await target.timeout(sec * 1000, reason ? `${reason} — oleh ${ctx.user.tag}` : `oleh ${ctx.user.tag}`);
-    await ctx.reply(`✅ **${target.user.tag}** di-timeout ${sec} detik.${reason ? `\nAlasan: ${reason}` : ''}`);
-    await sendModLog(ctx, 'Member di-timeout', `**${target.user.tag}** di-timeout ${sec}s oleh ${ctx.user.tag}${reason ? `\nAlasan: ${reason}` : ''}`);
+    await target.edit({ communication_disabled_until: new Date(Date.now() + ms).toISOString() });
+    await ctx.reply(`✅ **${target.user.tag}** di-timeout ${minutes} menit.${reason ? `\nAlasan: ${reason}` : ''}`);
+    await sendModLog(ctx, 'Member di-timeout', `**${target.user.tag}** di-timeout ${minutes} menit oleh ${ctx.user.tag}${reason ? `\nAlasan: ${reason}` : ''}`);
   },
 };
 
 const clear: ModuleCommand = {
   name: 'clear',
-  description: 'Hapus pesan massal di channel (maks 100)',
-  requiredPermission: PermissionFlagsBits.ManageMessages,
-  args: [{ name: 'amount', type: 'int' }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('clear').setDescription('Hapus pesan massal di channel')
-    .addIntegerOption((o) => o.setName('amount').setDescription('Jumlah pesan (1–100)')
-      .setMinValue(1).setMaxValue(100).setRequired(true))
-    .toJSON(),
-  async execute(ctx, args) {
-    const denied = guard(ctx, PermissionFlagsBits.ManageMessages);
+  description: 'Hapus pesan massal',
+  requiredPermission: PERM_MANAGE_MSG,
+  args: [{ name: 'amount', type: 'int' }, { name: 'user', type: 'user' }],
+  declare: (): any => ({
+    name: 'clear',
+    description: 'Hapus pesan massal',
+    options: [
+      { name: 'amount', description: 'Jumlah pesan (1-100)', type: 4, required: true, min_value: 1, max_value: 100 },
+      { name: 'user', description: 'Hapus pesan user tertentu saja', type: 6, required: false },
+    ],
+  }),
+  async run(ctx, args) {
+    const denied = guard(ctx, PERM_MANAGE_MSG);
     if (denied) return ctx.reply(denied);
-    const ch = ctx.channel as { bulkDelete?: (n: number, f: boolean) => Promise<{ size: number }> } | null;
-    if (typeof ch?.bulkDelete !== 'function') return ctx.reply('❌ Command ini hanya bisa dipakai di channel teks server.');
-    const amount = Number(args.amount ?? 0);
-    if (!Number.isInteger(amount) || amount < 1 || amount > 100) return ctx.reply('❌ Jumlah harus 1–100.');
-    const deleted = await ch.bulkDelete(amount, true);
-    await ctx.reply(`🧹 ${deleted.size} pesan dihapus.`);
-    await sendModLog(ctx, 'Pesan dibersihkan', `${deleted.size} pesan dihapus oleh ${ctx.user.tag} di <#${ctx.channel?.id ?? '0'}>`);
+    if (!ctx.channel || !('messages' in ctx.channel)) return ctx.reply('❌ Kanal tidak mendukung hapus pesan.');
+    const amount = Math.min(Math.max(Number(args.amount ?? 10), 1), 100);
+    const targetUser = args.user as Member | null;
+    const messages = await (ctx.channel as any).messages.fetch(amount).catch(() => []);
+    const toDelete = targetUser
+      ? messages.filter((m: any) => m.author.id === targetUser.id)
+      : messages;
+    const deleted = await (ctx.channel as any).bulkDelete(toDelete.size).catch(() => 0);
+    await ctx.reply({ content: `✅ Berhasil menghapus **${deleted}** pesan.`, ephemeral: true });
   },
 };
 
 export const moderationModule: BotModule = {
   name: 'moderation',
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.MessageContent],
+  intents: ['Guilds', 'GuildMessages', 'GuildMembers'],
   commands: [kick, ban, timeout, clear],
 };

@@ -1,27 +1,14 @@
-import {
-  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, ChannelType,
-  GatewayIntentBits, ModalBuilder, PermissionFlagsBits, SlashCommandBuilder,
-  TextInputBuilder, TextInputStyle,
-  type GuildMember, type Interaction, type TextChannel,
-} from 'discord.js';
 import { and, eq } from 'drizzle-orm';
 import { db, recordError, tickets } from '@platform/core';
-import type { BotModule, ModuleCommand, ModuleCtx } from './types';
+import type { BotModule, ModuleCommand, ModuleCtx, Member, Message } from './types';
+import { createStringOption, createUserOption, type CommandDeclareOptions } from 'seyfert';
+import { AttachmentBuilder } from 'seyfert';
 
 interface TicketCfg {
   enabled: boolean; categoryId: string; staffRoleId: string;
   transcriptChannelId: string; maxOpenPerUser: number;
 }
 const cfg = (c: Record<string, unknown>): TicketCfg => c as unknown as TicketCfg;
-
-const isGuildText = (ch: unknown): ch is TextChannel =>
-  Boolean(ch) && typeof ch === 'object' && 'permissionOverwrites' in (ch as object);
-
-function isStaff(member: GuildMember | null, config: TicketCfg): boolean {
-  if (!member) return false;
-  if (member.permissions.has(PermissionFlagsBits.ManageGuild)) return true;
-  return Boolean(config.staffRoleId && member.roles.cache.has(config.staffRoleId));
-}
 
 async function openCount(botId: number, guildId: string, userId: string): Promise<number> {
   const rows = await db.select({ id: tickets.id }).from(tickets).where(and(
@@ -37,12 +24,16 @@ async function findOpenByChannel(botId: number, guildId: string, channelId: stri
   return row ?? null;
 }
 
-const closeRow = () => new ActionRowBuilder<ButtonBuilder>().addComponents(
-  new ButtonBuilder().setCustomId('ticket:close').setLabel('Tutup Tiket').setStyle(ButtonStyle.Danger).setEmoji('🔒'),
-);
+async function getBotMember(ctx: ModuleCtx) {
+  try {
+    return await ctx.guild.members.fetch((ctx.client as any).users?.me?.id ?? '').catch(() => null);
+  } catch {
+    return null;
+  }
+}
 
 async function createTicket(
-  ctx: ModuleCtx, member: GuildMember, subject: string,
+  ctx: ModuleCtx, member: Member, subject: string,
   reply: (s: string) => Promise<unknown>,
 ): Promise<void> {
   const config = cfg(ctx.config);
@@ -50,28 +41,27 @@ async function createTicket(
   if ((await openCount(ctx.botId, ctx.guild.id, member.id)) >= max) {
     return void reply(`❌ Maksimal ${max} tiket terbuka per user. Tutup tiketmu dulu.`);
   }
-  const me = ctx.guild.members.me;
+  const me = await getBotMember(ctx);
   if (!me) return void reply('❌ Bot belum siap, coba lagi sebentar.');
 
-  const allow = [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.AttachFiles];
-  const channel = await ctx.guild.channels.create({
+  const channel = await (ctx.guild.channels as any).create({
     name: `ticket-${member.user.username}`.toLowerCase().slice(0, 100),
-    type: ChannelType.GuildText,
+    type: 0,
     parent: config.categoryId || null,
     permissionOverwrites: [
-      { id: ctx.guild.roles.everyone.id, deny: [PermissionFlagsBits.ViewChannel] },
-      { id: member.id, allow },
-      ...(config.staffRoleId ? [{ id: config.staffRoleId, allow }] : []),
-      { id: me.id, allow: [PermissionFlagsBits.ViewChannel, PermissionFlagsBits.SendMessages, PermissionFlagsBits.ManageChannels, PermissionFlagsBits.ReadMessageHistory] },
+      { id: ctx.guild.id, deny: [0x00000400n] }, // @everyone = guild id
+      { id: member.id, allow: [0x00000400n, 0x00000800n, 0x00002000n] },
+      ...(config.staffRoleId ? [{ id: config.staffRoleId, allow: [0x00000400n, 0x00000800n] }] : []),
+      { id: me.id, allow: [0x00000400n, 0x00000800n, 0x00001000n, 0x00010000n] },
     ],
-  }).catch((e) => { recordError(ctx.botId, e); return null; });
+  }).catch((e: unknown) => { recordError(ctx.botId, e); return null; });
 
   if (!channel || !('send' in channel)) return void reply('❌ Gagal membuat kanal tiket (cek kategori & izin bot).');
 
   await db.insert(tickets).values({
     botId: ctx.botId, discordGuildId: ctx.guild.id, discordChannelId: channel.id, discordUserId: member.id,
   });
-  await (channel as TextChannel).send({
+  await (channel as any).send({
     content: `🎫 Tiket **${subject}** — pelanggan <@${member.id}>${config.staffRoleId ? `, staf <@&${config.staffRoleId}>` : ''}`,
     allowedMentions: { parse: ['users', 'roles'] },
     components: [closeRow()],
@@ -79,9 +69,21 @@ async function createTicket(
   await reply(`✅ Tiket dibuat: <#${channel.id}>`);
 }
 
-// ponytail: transkrip maks 500 pesan terakhir (5 batch x 100); naikkan jika tiket panjang
+function closeRow() {
+  return {
+    type: 1,
+    components: [{
+      type: 2,
+      custom_id: 'ticket:close',
+      label: 'Tutup Tiket',
+      style: 4,
+      emoji: { name: '🔒' },
+    }],
+  };
+}
+
 async function closeTicket(
-  ctx: ModuleCtx, channel: TextChannel, closedByTag: string,
+  ctx: ModuleCtx, channel: any, closedByTag: string,
   reply: (s: string) => Promise<unknown>,
 ): Promise<void> {
   const config = cfg(ctx.config);
@@ -92,22 +94,29 @@ async function closeTicket(
     const lines: string[] = [];
     let before: string | undefined;
     for (let i = 0; i < 5; i++) {
-      const batch = await channel.messages.fetch({ limit: 100, before }).catch(() => null);
+      const batch = await (channel as any).messages.fetch({ limit: 100, before }).catch(() => null);
       if (!batch || batch.size === 0) break;
       for (const m of batch.values()) lines.push(`[${m.createdAt.toISOString()}] ${m.author?.tag ?? '?'}: ${m.content}`);
       before = batch.last()!.id;
       if (batch.size < 100) break;
     }
     const tch = await ctx.client.channels.fetch(config.transcriptChannelId).catch(() => null);
-    if (tch?.isTextBased() && 'send' in tch) {
-      const file = new AttachmentBuilder(Buffer.from(lines.reverse().join('\n'), 'utf8'), { name: `transkrip-${channel.name}.txt` });
-      await tch.send({ content: `📄 Transkrip tiket ${channel.name} (ditutup oleh ${closedByTag})`, files: [file] }).catch(() => {});
+    if (tch && 'send' in tch) {
+      const file = new AttachmentBuilder({ filename: `transkrip-${channel.name}.txt` }).setFile('buffer', Buffer.from(lines.reverse().join('\n'), 'utf8'));
+      await (tch as any).send({ content: `📄 Transkrip tiket ${channel.name} (ditutup oleh ${closedByTag})`, files: [file] }).catch(() => {});
     }
   }
 
   await db.update(tickets).set({ status: 'closed', closedAt: new Date() }).where(eq(tickets.id, ticket.id));
   await reply(`🔒 Tiket ditutup oleh ${closedByTag}. Kanal dihapus 5 detik lagi.`);
   setTimeout(() => { void channel.delete(`tiket ditutup oleh ${closedByTag}`).catch(() => {}); }, 5000);
+}
+
+function isStaff(member: Member | null, config: TicketCfg): boolean {
+  if (!member) return false;
+  const perms = (member as any).permissions;
+  if (perms && typeof perms.has === 'function' && perms.has(0x00000020n)) return true;
+  return Boolean(config.staffRoleId && (member.roles as any)?.has?.(config.staffRoleId));
 }
 
 const ticketCmd: ModuleCommand = {
@@ -118,15 +127,20 @@ const ticketCmd: ModuleCommand = {
     { name: 'user', type: 'user' },
     { name: 'subject', type: 'string', rest: true },
   ],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('ticket').setDescription('Kelola tiket support')
-    .addSubcommand((s) => s.setName('open').setDescription('Buka tiket baru')
-      .addStringOption((o) => o.setName('subject').setDescription('Subjek (kosong = isi lewat form)').setMaxLength(200)))
-    .addSubcommand((s) => s.setName('close').setDescription('Tutup tiket (di dalam kanal tiket)'))
-    .addSubcommand((s) => s.setName('add').setDescription('Tambahkan user ke tiket (staf)')
-      .addUserOption((o) => o.setName('user').setDescription('User yang ditambahkan').setRequired(true)))
-    .toJSON(),
-  async execute(ctx, args) {
+  declare: (): any => ({
+    name: 'ticket',
+    description: 'Kelola tiket support',
+    options: [
+      { name: 'open', description: 'Buka tiket baru', type: 1, options: [
+        { name: 'subject', description: 'Subjek (kosong = isi lewat form)', type: 3, max_length: 200, required: false },
+      ]},
+      { name: 'close', description: 'Tutup tiket (di dalam kanal tiket)', type: 1 },
+      { name: 'add', description: 'Tambahkan user ke tiket (staf)', type: 1, options: [
+        { name: 'user', description: 'User yang ditambahkan', type: 6, required: true },
+      ]},
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply('❌ Command ini hanya untuk server.');
     const config = cfg(ctx.config);
     const action = String(args.action ?? '').toLowerCase();
@@ -134,13 +148,7 @@ const ticketCmd: ModuleCommand = {
     if (action === 'open') {
       const subject = String(args.subject ?? '').trim();
       if (!subject) {
-        if (!ctx.showModal) return ctx.reply('❌ Tulis subjek: `!ticket open <subjek>`.');
-        const modal = new ModalBuilder().setCustomId('ticket:modal').setTitle('Tiket Baru')
-          .addComponents(new ActionRowBuilder<TextInputBuilder>().addComponents(
-            new TextInputBuilder().setCustomId('subject').setLabel('Subjek tiket')
-              .setStyle(TextInputStyle.Short).setRequired(true).setMaxLength(200),
-          ));
-        return void (await ctx.showModal(modal));
+        return ctx.reply('❌ Isi subjek tiket: `/ticket open subject:Masalah saya`');
       }
       return createTicket(
         { client: ctx.client, botId: ctx.botId, guild: ctx.guild, config: ctx.config },
@@ -148,7 +156,7 @@ const ticketCmd: ModuleCommand = {
     }
 
     if (action === 'close') {
-      if (!isGuildText(ctx.channel)) return ctx.reply('❌ Pakai command ini di dalam kanal tiket.');
+      if (!ctx.channel || !('send' in ctx.channel)) return ctx.reply('❌ Pakai command ini di dalam kanal tiket.');
       const ticket = await findOpenByChannel(ctx.botId, ctx.guild.id, ctx.channel.id);
       if (!ticket) return ctx.reply('❌ Channel ini bukan kanal tiket aktif.');
       if (ticket.discordUserId !== ctx.user.id && !isStaff(ctx.member, config)) {
@@ -161,14 +169,14 @@ const ticketCmd: ModuleCommand = {
 
     if (action === 'add') {
       if (!isStaff(ctx.member, config)) return ctx.reply('❌ Hanya staf yang bisa menambahkan user.');
-      if (!isGuildText(ctx.channel)) return ctx.reply('❌ Pakai command ini di dalam kanal tiket.');
+      if (!ctx.channel || !('send' in ctx.channel)) return ctx.reply('❌ Pakai command ini di dalam kanal tiket.');
       const ticket = await findOpenByChannel(ctx.botId, ctx.guild.id, ctx.channel.id);
       if (!ticket) return ctx.reply('❌ Channel ini bukan kanal tiket aktif.');
-      const target = args.user as GuildMember | null;
+      const target = args.user as Member | null;
       if (!target) return ctx.reply('❌ User tidak ditemukan.');
-      await ctx.channel.permissionOverwrites
-        .edit(target.id, { ViewChannel: true, SendMessages: true })
-        .catch((e) => recordError(ctx.botId, e));
+      await (ctx.channel as any).permissionOverwrites
+        .edit(target.id, { view_channel: true, send_messages: true })
+        .catch((e: unknown) => recordError(ctx.botId, e));
       return ctx.reply(`✅ <@${target.id}> ditambahkan ke tiket.`);
     }
 
@@ -178,13 +186,12 @@ const ticketCmd: ModuleCommand = {
 
 export const ticketsModule: BotModule = {
   name: 'tickets',
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+  intents: ['Guilds', 'GuildMessages'],
   commands: [ticketCmd],
-  async onInteraction(ctx: ModuleCtx, interaction: Interaction) {
-    if (interaction.isButton() && interaction.customId === 'ticket:close') {
-      if (!isGuildText(interaction.channel)) return;
-      const member = interaction.member as GuildMember;
-      const ticket = await findOpenByChannel(ctx.botId, ctx.guild.id, interaction.channel.id);
+  async onInteraction(ctx: ModuleCtx, interaction: any) {
+    if (interaction.isButton?.() && interaction.customId === 'ticket:close') {
+      const member = interaction.member as Member;
+      const ticket = await findOpenByChannel(ctx.botId, ctx.guild.id, interaction.channelId);
       if (!ticket) return void interaction.reply({ content: '❌ Bukan kanal tiket aktif.', ephemeral: true }).catch(() => {});
       if (ticket.discordUserId !== interaction.user.id && !isStaff(member, cfg(ctx.config))) {
         return void interaction.reply({ content: '❌ Hanya pemilik tiket atau staf yang bisa menutup.', ephemeral: true }).catch(() => {});
@@ -192,11 +199,13 @@ export const ticketsModule: BotModule = {
       return closeTicket(ctx, interaction.channel, interaction.user.tag,
         (s) => interaction.reply({ content: s, ephemeral: true }).catch(() => {}));
     }
-    if (interaction.isModalSubmit() && interaction.customId === 'ticket:modal') {
-      const subject = interaction.fields.getTextInputValue('subject').trim();
-      const member = interaction.member as GuildMember;
-      return createTicket(ctx, member, subject || 'Tanpa subjek',
+    if (interaction.isModalSubmit?.() && interaction.customId === 'ticket:modal') {
+      const subject = interaction.fields?.getTextInputValue?.('subject')?.trim() || 'Tanpa subjek';
+      const member = interaction.member as Member;
+      return createTicket(ctx, member, subject,
         (s) => interaction.reply({ content: s, ephemeral: true }).catch(() => {}));
     }
   },
 };
+
+export { openCount, findOpenByChannel };

@@ -266,6 +266,7 @@ export const moduleInvitePermissions: Record<ModuleName, string[]> = {
   quotes: ['ViewChannel', 'SendMessages', 'EmbedLinks', 'AttachFiles'],
   ktp: ['ViewChannel', 'SendMessages', 'EmbedLinks'],
   wizzy: ['ViewChannel', 'SendMessages', 'EmbedLinks'],
+  chatstreak: ['ViewChannel', 'SendMessages', 'EmbedLinks'],
 };
 
 export function invitePermissionsBitfield(modules: readonly string[]): string {

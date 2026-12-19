@@ -1,10 +1,7 @@
-import {
-  GatewayIntentBits, SlashCommandBuilder,
-  type APIEmbed, type GuildMember, type Message,
-} from 'discord.js';
 import { and, desc, eq } from 'drizzle-orm';
 import { db, bots, guildMembers, recordError } from '@platform/core';
 import type { BotModule, ModuleCommand, ModuleCtx } from './types';
+import { GatewayIntentBits } from 'seyfert';
 
 const ACCENT = 0xffd700;
 const DAY_MS = 24 * 3600 * 1000;
@@ -19,8 +16,8 @@ async function getBotName(botId: number): Promise<string | null> {
   return row?.name ?? null;
 }
 
-async function onChat(ctx: ModuleCtx, message: Message): Promise<void> {
-  if (message.author.bot) return;
+async function onChat(ctx: ModuleCtx, message: any): Promise<void> {
+  if (message.author?.bot) return;
 
   const botName = await getBotName(ctx.botId);
   if (botName !== TARGET_BOT_NAME) return;
@@ -69,7 +66,7 @@ async function onChat(ctx: ModuleCtx, message: Message): Promise<void> {
   }
 }
 
-async function streakEmbed(botId: number, guildId: string, targetUserId: string, targetTag: string): Promise<APIEmbed> {
+async function streakEmbed(botId: number, guildId: string, targetUserId: string, targetTag: string): Promise<any> {
   const [row] = await db.select().from(guildMembers).where(memberKey(botId, guildId, targetUserId));
   const streak = row?.chatStreak ?? 0;
   const lastChat = row?.lastChatAt ? `<t:${Math.floor(row.lastChatAt.getTime() / 1000)}:R>` : 'Belum pernah';
@@ -86,20 +83,32 @@ async function streakEmbed(botId: number, guildId: string, targetUserId: string,
 }
 
 const streak: ModuleCommand = {
-  name: 'chatstreak', description: 'Lihat streak chat harian kamu / user lain', args: [{ name: 'user', type: 'user' }],
-  buildSlash: () => new SlashCommandBuilder().setName('chatstreak').setDescription('Lihat streak chat harian')
-    .addUserOption((o) => o.setName('user').setDescription('User (kosong = dirimu)')).toJSON(),
-  async execute(ctx, args) {
+  name: 'chatstreak',
+  description: 'Lihat streak chat harian kamu / user lain',
+  args: [{ name: 'user', type: 'user' }],
+  declare: (): any => ({
+    name: 'chatstreak',
+    description: 'Lihat streak chat harian',
+    options: [
+      { name: 'user', description: 'User (kosong = dirimu)', type: 6, required: false },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild) return ctx.reply('❌ Hanya di server.');
-    const target = (args.user as GuildMember | null)?.user ?? ctx.user;
+    const target = (args.user as any)?.user ?? ctx.user;
     await ctx.reply({ embeds: [await streakEmbed(ctx.botId, ctx.guild.id, target.id, target.tag)] });
   },
 };
 
 const streakLeaderboard: ModuleCommand = {
-  name: 'chatleaderboard', description: 'Top 10 streak chat server', args: [],
-  buildSlash: () => new SlashCommandBuilder().setName('chatleaderboard').setDescription('Top 10 streak chat server').toJSON(),
-  async execute(ctx) {
+  name: 'chatleaderboard',
+  description: 'Top 10 streak chat server',
+  args: [],
+  declare: (): any => ({
+    name: 'chatleaderboard',
+    description: 'Top 10 streak chat server',
+  }),
+  async run(ctx) {
     if (!ctx.guild) return ctx.reply('❌ Hanya di server.');
     const botName = await getBotName(ctx.botId);
     if (botName !== TARGET_BOT_NAME) return ctx.reply('❌ Fitur ini hanya untuk Bot Geng Sulawesi.');
@@ -130,7 +139,7 @@ export const chatStreakModule: BotModule = {
   name: 'chatstreak',
   intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
   commands: [streak, streakLeaderboard],
-  async onMessage(ctx: ModuleCtx, message: Message) {
+  async onMessage(ctx: ModuleCtx, message: any) {
     await onChat(ctx, message);
   },
 };

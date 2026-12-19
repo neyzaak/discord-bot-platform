@@ -1,9 +1,8 @@
-import {
-  GatewayIntentBits, SlashCommandBuilder, type GuildMember,
-} from 'discord.js';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import { db, guildMembers, recordError } from '@platform/core';
 import type { BotModule, ModuleCommand } from './types';
+import { createStringOption, createUserOption, type CommandDeclareOptions } from 'seyfert';
+import type { GuildMember } from 'seyfert';
 
 const ACCENT = 0xfee75c;
 const MAX_TRANSFER = 100_000;
@@ -43,21 +42,33 @@ async function debit(botId: number, guildId: string, userId: string, amount: num
 const fmt = (n: number, name: string) => `**${n}** ${name}`;
 
 const balance: ModuleCommand = {
-  name: 'balance', description: 'Cek dompet', args: [{ name: 'user', type: 'user' }],
-  buildSlash: () => new SlashCommandBuilder().setName('balance').setDescription('Cek dompet')
-    .addUserOption((o) => o.setName('user').setDescription('User (kosong = dirimu)')).toJSON(),
-  async execute(ctx, args) {
+  name: 'balance',
+  description: 'Cek dompet',
+  args: [{ name: 'user', type: 'user' }],
+  declare: (): any => ({
+    name: 'balance',
+    description: 'Cek dompet',
+    options: [
+      { name: 'user', description: 'User (kosong = dirimu)', type: 6, required: false },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild) return ctx.reply('❌ Hanya di server.');
-    const target = (args.user as GuildMember | null)?.user ?? ctx.user;
+    const target = (args.user as any)?.user ?? ctx.user;
     const row = await getRow(ctx.botId, ctx.guild.id, target.id);
     await ctx.reply(`💰 Dompet ${target.tag}: ${fmt(row?.balance ?? 0, cfg(ctx.config).currencyName ?? 'koin')}`);
   },
 };
 
 const daily: ModuleCommand = {
-  name: 'daily', description: 'Klaim hadiah harian', args: [],
-  buildSlash: () => new SlashCommandBuilder().setName('daily').setDescription('Klaim hadiah harian').toJSON(),
-  async execute(ctx) {
+  name: 'daily',
+  description: 'Klaim hadiah harian',
+  args: [],
+  declare: (): any => ({
+    name: 'daily',
+    description: 'Klaim hadiah harian',
+  }),
+  async run(ctx) {
     if (!ctx.guild || !ctx.member) return ctx.reply('❌ Hanya di server.');
     const config = cfg(ctx.config);
     const row = await getRow(ctx.botId, ctx.guild.id, ctx.user.id);
@@ -78,9 +89,14 @@ const daily: ModuleCommand = {
 };
 
 const work: ModuleCommand = {
-  name: 'work', description: 'Bekerja untuk koin', args: [],
-  buildSlash: () => new SlashCommandBuilder().setName('work').setDescription('Bekerja untuk koin').toJSON(),
-  async execute(ctx) {
+  name: 'work',
+  description: 'Bekerja untuk koin',
+  args: [],
+  declare: (): any => ({
+    name: 'work',
+    description: 'Bekerja untuk koin',
+  }),
+  async run(ctx) {
     if (!ctx.guild || !ctx.member) return ctx.reply('❌ Hanya di server.');
     const config = cfg(ctx.config);
     const row = await getRow(ctx.botId, ctx.guild.id, ctx.user.id);
@@ -103,11 +119,18 @@ const work: ModuleCommand = {
 };
 
 const transfer: ModuleCommand = {
-  name: 'transfer', description: 'Transfer koin ke user lain', args: [{ name: 'user', type: 'user' }, { name: 'amount', type: 'int' }],
-  buildSlash: () => new SlashCommandBuilder().setName('transfer').setDescription('Transfer koin')
-    .addUserOption((o) => o.setName('user').setDescription('Penerima').setRequired(true))
-    .addIntegerOption((o) => o.setName('amount').setDescription('Jumlah (maks 100.000)').setMinValue(1).setMaxValue(MAX_TRANSFER).setRequired(true)).toJSON(),
-  async execute(ctx, args) {
+  name: 'transfer',
+  description: 'Transfer koin ke user lain',
+  args: [{ name: 'user', type: 'user' }, { name: 'amount', type: 'int' }],
+  declare: (): any => ({
+    name: 'transfer',
+    description: 'Transfer koin ke user lain',
+    options: [
+      { name: 'user', description: 'Penerima', type: 6, required: true },
+      { name: 'amount', description: 'Jumlah (maks 100.000)', type: 4, required: true },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply('❌ Hanya di server.');
     const config = cfg(ctx.config);
     const amount = Number(args.amount ?? 0);
@@ -126,9 +149,14 @@ const transfer: ModuleCommand = {
 };
 
 const shop: ModuleCommand = {
-  name: 'shop', description: 'Lihat toko', args: [],
-  buildSlash: () => new SlashCommandBuilder().setName('shop').setDescription('Lihat toko').toJSON(),
-  async execute(ctx) {
+  name: 'shop',
+  description: 'Lihat toko',
+  args: [],
+  declare: (): any => ({
+    name: 'shop',
+    description: 'Lihat toko',
+  }),
+  async run(ctx) {
     const items = cfg(ctx.config).shop ?? [];
     if (items.length === 0) return ctx.reply('🛒 Toko masih kosong. Atur di dashboard.');
     const lines = items.map((it, i) => `**${i + 1}.** ${it.name} — ${fmt(it.price, cfg(ctx.config).currencyName ?? 'koin')} -> <@&${it.roleId}>`);
@@ -137,10 +165,17 @@ const shop: ModuleCommand = {
 };
 
 const buy: ModuleCommand = {
-  name: 'buy', description: 'Beli item dari toko', args: [{ name: 'item', type: 'string', rest: true }],
-  buildSlash: () => new SlashCommandBuilder().setName('buy').setDescription('Beli item toko')
-    .addStringOption((o) => o.setName('item').setDescription('Nomor atau nama item').setRequired(true).setMaxLength(32)).toJSON(),
-  async execute(ctx, args) {
+  name: 'buy',
+  description: 'Beli item dari toko',
+  args: [{ name: 'item', type: 'string', rest: true }],
+  declare: (): any => ({
+    name: 'buy',
+    description: 'Beli item toko',
+    options: [
+      { name: 'item', description: 'Nomor atau nama item', type: 3, required: true, max_length: 32 },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply('❌ Hanya di server.');
     const config = cfg(ctx.config);
     const items = config.shop ?? [];
@@ -153,7 +188,7 @@ const buy: ModuleCommand = {
       return ctx.reply(`❌ Saldo tidak cukup (butuh ${fmt(item.price, config.currencyName ?? 'koin')}).`);
     }
     try {
-      await ctx.member.roles.add(item.roleId, `beli item ${item.name}`);
+      await ctx.member.roles.add(item.roleId);
     } catch (e) {
       await credit(ctx.botId, ctx.guild.id, ctx.user.id, item.price); // refund
       await recordError(ctx.botId, e);
@@ -165,6 +200,6 @@ const buy: ModuleCommand = {
 
 export const economyModule: BotModule = {
   name: 'economy',
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+  intents: ['Guilds', 'GuildMessages'],
   commands: [balance, daily, work, transfer, shop, buy],
 };

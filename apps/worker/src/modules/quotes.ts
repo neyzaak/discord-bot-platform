@@ -1,20 +1,15 @@
 import { existsSync } from 'node:fs';
 import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  ActionRowBuilder, AttachmentBuilder, ButtonBuilder, ButtonStyle, GatewayIntentBits,
-  ModalBuilder, PermissionFlagsBits, SlashCommandBuilder, TextInputBuilder, TextInputStyle,
-  type Client, type Interaction, type Message,
-} from 'discord.js';
 import { and, eq, sql } from 'drizzle-orm';
-import latarBase64 from '../../assets/latar-quotes.png';
 import { botConfigs, db, logger, quotesConfigSchema, recordError, redis } from '@platform/core';
-import type { BotModule, CommandContext, ModuleCommand, ModuleCtx } from './types';
+import type { BotModule, CommandContext, ModuleCommand, ModuleCtx, ComponentInteraction, Message, Client } from './types';
+import { AttachmentBuilder } from 'seyfert';
+import latarBase64 from '../../assets/latar-quotes.png';
 
 type QuotesCfg = ReturnType<typeof quotesConfigSchema.parse>;
 type Quote = QuotesCfg['quotes'][number];
 
-/** State kartu per pesan (tombol mengubah ini lalu gambar dirender ulang). */
 interface CardState {
   text: string;
   author: string;
@@ -34,10 +29,10 @@ const ORDER = {
 const ASSET_DIRS = ['../../assets/', './assets/'].map((p) => fileURLToPath(new URL(p, import.meta.url)));
 const asset = (name: string) => ASSET_DIRS.map((d) => join(d, name)).find(existsSync) ?? '';
 
-// ponytail: font/latar opsional — kalau file tidak ikut ter-copy ke deploy, canvas pakai sans-serif/warna solid
 let canvasMod: typeof import('@napi-rs/canvas') | null | undefined;
 type CardImage = Awaited<ReturnType<NonNullable<typeof canvasMod>['loadImage']>>;
 let bgImage: CardImage | null | undefined;
+
 async function getCanvas() {
   if (canvasMod !== undefined) return canvasMod;
   try {
@@ -66,7 +61,6 @@ async function getBg(c: NonNullable<typeof canvasMod>): Promise<CardImage | null
 const cap = (s: string): string => s.charAt(0).toUpperCase() + s.slice(1);
 const nextOf = <T extends string>(arr: readonly T[], cur: T): T => arr[(arr.indexOf(cur) + 1) % arr.length]!;
 
-/** Tanggal "dianggap WIB" — pakai getUTC* pada date yang digeser +7 jam. */
 function wibNow(): Date { return new Date(Date.now() + 7 * 3_600_000); }
 function wibDayIndex(): number { return Math.floor((Date.now() + 7 * 3_600_000) / 86_400_000); }
 
@@ -94,14 +88,12 @@ async function renderCard(botName: string, cfg: QuotesCfg, st: CardState): Promi
   const ctx = canvas.getContext('2d');
 
   const zones = {
-    // ponytail: gambar mengisi sepertiga kartu (400/1200), sisanya teks
     kiri: { x: 0, w: 400, tx: 440, tw: 700 },
     kanan: { x: 800, w: 400, tx: 60, tw: 700 },
   };
   const z = zones[st.pos];
   const bgImg = await getBg(c);
 
-  // Latar kiriman jadi satu-satunya dasar kartu (fallback solid hanya kalau aset hilang).
   ctx.fillStyle = '#0e1424';
   ctx.fillRect(0, 0, W, H);
   if (bgImg) {
@@ -115,7 +107,6 @@ async function renderCard(botName: string, cfg: QuotesCfg, st: CardState): Promi
     ctx.fillRect(0, 0, W, H);
   }
 
-  //ponytail: zona sepertiga khusus foto per-quote (imageUrl). Kalau kosong, latar di atas yang tampil.
   if (st.imageUrl) {
     const photo = await c.loadImage(st.imageUrl).catch((e) => { logger.warn({ err: e }, 'quotes: foto gagal dimuat'); return null; });
     if (photo) {
@@ -192,8 +183,6 @@ async function renderCard(botName: string, cfg: QuotesCfg, st: CardState): Promi
     ctx.fillText(`— ${st.author}`, z.tx, y + px * 0.45);
   }
 
-  // Watermark di sisi berlawanan dengan teks, biar nama penulis tidak menempel padanya.
-  //ponytail: karakter tak terlihat (U+3164/ZWSP/BOM) dianggap kosong — pakai default.
   const wm = cfg.watermark.replace(/[\u3164\u200B\uFEFF]/g, '').trim() || 'Geng Sulawesi Quote';
   ctx.textAlign = st.pos === 'kiri' ? 'left' : 'right';
   ctx.font = '600 22px "Poppins", sans-serif';
@@ -204,21 +193,24 @@ async function renderCard(botName: string, cfg: QuotesCfg, st: CardState): Promi
 }
 
 function buttons(st: CardState) {
-  const row1 = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId('q:pos').setStyle(ButtonStyle.Secondary).setLabel(`Posisi Foto: ${cap(st.pos)}`),
-    new ButtonBuilder().setCustomId('q:size').setStyle(ButtonStyle.Secondary).setLabel(`Ukuran Teks: ${cap(st.size)}`),
-    new ButtonBuilder().setCustomId('q:font').setStyle(ButtonStyle.Secondary).setLabel(`Font: ${st.font === 'playfair' ? 'Playfair' : 'Poppins'}`),
-  );
-  const row2 = new ActionRowBuilder<ButtonBuilder>().addComponents(
-    new ButtonBuilder().setCustomId('q:rev').setStyle(ButtonStyle.Primary).setLabel('Revisi Tulisan'),
-    new ButtonBuilder().setCustomId('q:reset').setStyle(ButtonStyle.Secondary).setLabel('Reset Tampilan'),
-  );
-  return [row1, row2];
+  const row1 = [
+    { type: 2, custom_id: 'q:pos', style: 2, label: `Posisi Foto: ${cap(st.pos)}` },
+    { type: 2, custom_id: 'q:size', style: 2, label: `Ukuran Teks: ${cap(st.size)}` },
+    { type: 2, custom_id: 'q:font', style: 2, label: `Font: ${st.font === 'playfair' ? 'Playfair' : 'Poppins'}` },
+  ];
+  const row2 = [
+    { type: 2, custom_id: 'q:rev', style: 1, label: 'Revisi Tulisan' },
+    { type: 2, custom_id: 'q:reset', style: 2, label: 'Reset Tampilan' },
+  ];
+  return [
+    { type: 1, components: row1 },
+    { type: 1, components: row2 },
+  ];
 }
 
 async function cardPayload(botName: string, cfg: QuotesCfg, st: CardState) {
   const png = await renderCard(botName, cfg, st);
-  return { files: [new AttachmentBuilder(png, { name: 'quote.png' })], components: buttons(st) };
+  return { files: [new AttachmentBuilder({ filename: 'quote.png' }).setFile('buffer', png)], components: buttons(st) };
 }
 
 function stateFrom(cfg: QuotesCfg, q: Quote): CardState {
@@ -231,16 +223,14 @@ async function loadState(botId: number, msgId: string): Promise<CardState | null
   if (!raw) return null;
   try {
     const st = JSON.parse(raw) as CardState;
-    if ((st.pos as string) === 'tengah') st.pos = 'kiri'; // state lama dari mode yang sudah dihapus
+    if ((st.pos as string) === 'tengah') st.pos = 'kiri';
     return st;
   } catch { return null; }
 }
 async function saveState(botId: number, msgId: string, st: CardState): Promise<void> {
-  // ponytail: state kedaluwarsa 7 hari — setelah itu tombol memakai default config lagi
   await redis.set(stateKey(botId, msgId), JSON.stringify(st), 'EX', 7 * 86_400).catch(() => {});
 }
 
-/** Setting modul saja — bank kutipan tidak ikut ditarik dari DB (hemat egress). */
 async function loadCfg(botId: number, guildId: string): Promise<QuotesCfg> {
   const [row] = await db.select({
     cfg: sql<Record<string, unknown> | null>`(${botConfigs.data} -> 'quotes') #- '{quotes}'`,
@@ -248,7 +238,6 @@ async function loadCfg(botId: number, guildId: string): Promise<QuotesCfg> {
   return quotesConfigSchema.parse((row?.cfg ?? {}) as Record<string, unknown>);
 }
 
-/** Ambil 1 kutipan langsung di Postgres. `dayIndex` kosong = acak. */
 async function pickQuote(botId: number, guildId: string, dayIndex?: number): Promise<Quote | null> {
   const arr = sql`${botConfigs.data}->'quotes'->'quotes'`;
   const idx = dayIndex === undefined
@@ -272,11 +261,14 @@ const quoteCommand: ModuleCommand = {
   description: 'Kirim kartu kutipan (kosongkan teks = pilih dari bank kutipan)',
   defer: true,
   args: [{ name: 'teks', type: 'string', rest: true }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('quote').setDescription('Kirim kartu kutipan')
-    .addStringOption((o) => o.setName('teks').setDescription('Teks kutipan — pisahkan penulis dengan " | "').setMaxLength(300))
-    .toJSON(),
-  async execute(ctx, args) {
+  declare: (): any => ({
+    name: 'quote',
+    description: 'Kirim kartu kutipan',
+    options: [
+      { name: 'teks', description: 'Teks kutipan — pisahkan penulis dengan " | "', type: 3, max_length: 300, required: false },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild) return ctx.reply('❌ Hanya di server.');
     if (!(await getCanvas())) return ctx.reply('❌ Render gambar tidak tersedia di server ini.');
     const cfg = ctx.config as unknown as QuotesCfg;
@@ -289,13 +281,13 @@ const quoteCommand: ModuleCommand = {
     if (!q) return ctx.reply('❌ Belum ada kutipan di bank. Tambahkan di dashboard → Quotes, atau `/quote teks:...`.');
 
     const ch = ctx.channel;
-    if (!ch || !ch.isTextBased() || !('send' in ch)) return ctx.reply('❌ Kanal ini tidak bisa dikirimi pesan.');
+    if (!ch || !('send' in ch)) return ctx.reply('❌ Kanal ini tidak bisa dikirimi pesan.');
 
     const st = stateFrom(cfg, q);
-    const msg = await ch.send(await cardPayload(ctx.client.user?.username ?? 'Bot', cfg, st));
+    const botName = (ctx.client as any).user?.username ?? 'Bot';
+    const msg = await (ch as any).send(await cardPayload(botName, cfg, st));
     await saveState(ctx.botId, msg.id, st);
 
-    // Prefix command: hapus pesan peminta setelah kartu tampil (butuh Manage Messages).
     if (ctx.sourceMessage) {
       await ctx.sourceMessage.delete().catch(() => {});
       return;
@@ -304,13 +296,13 @@ const quoteCommand: ModuleCommand = {
   },
 };
 
-/** Jam posting harian (WIB) — cek tiap 15 menit, kunci redis mencegah dobel per hari. */
 async function tick(client: Client, botId: number): Promise<void> {
   const now = wibNow();
   const hour = now.getUTCHours();
   const dateKey = now.toISOString().slice(0, 10);
 
-  for (const guild of client.guilds.cache.values()) {
+  const guilds = await (client as any).guilds.list().catch(() => []);
+  for (const guild of guilds) {
     try {
       const cfg = await loadCfg(botId, guild.id);
       if (!cfg.enabled || !cfg.daily || !cfg.channelId) continue;
@@ -322,11 +314,12 @@ async function tick(client: Client, botId: number): Promise<void> {
       const once = await redis.set(`qsent:${botId}:${guild.id}:${dateKey}`, '1', 'EX', 129_600, 'NX');
       if (once !== 'OK') continue;
 
-      const ch = await guild.channels.fetch(cfg.channelId).catch(() => null);
-      if (!ch || !ch.isTextBased() || !('send' in ch)) continue;
+      const ch = await (guild as any).channels.fetch(cfg.channelId).catch(() => null);
+      if (!ch || !('send' in ch)) continue;
 
+      const botName = (client as any).user?.username ?? 'Bot';
       const st = stateFrom(cfg, q);
-      const msg = await ch.send(await cardPayload(client.user?.username ?? 'Bot', cfg, st));
+      const msg = await ch.send(await cardPayload(botName, cfg, st));
       await saveState(botId, msg.id, st);
       logger.info({ botId, guildId: guild.id, messageId: msg.id }, 'quotes: kutipan harian terkirim');
     } catch (e) {
@@ -335,62 +328,55 @@ async function tick(client: Client, botId: number): Promise<void> {
   }
 }
 
-const timers = new Map<number, NodeJS.Timeout>();
-
-async function handleInteraction(ctx: ModuleCtx, interaction: Interaction): Promise<void> {
-  const isQuoteButton = interaction.isButton() && interaction.customId.startsWith('q:');
-  const isModal = interaction.isModalSubmit() && interaction.customId === 'q:revmodal';
-  if (!isQuoteButton && !isModal) return;
-
-  if (!interaction.memberPermissions?.has(PermissionFlagsBits.ManageMessages)) {
-    if (interaction.isRepliable()) await interaction.reply({ content: '❌ Butuh izin **Manage Messages**.', ephemeral: true }).catch(() => {});
-    return;
-  }
+async function handleInteraction(ctx: ModuleCtx, interaction: ComponentInteraction): Promise<void> {
+  const i = interaction as any;
+  const isButton = i.isButton?.() && i.customId?.startsWith('q:');
+  const isModal = i.isModalSubmit?.() && i.customId === 'q:revmodal';
+  if (!isButton && !isModal) return;
 
   const cfg = ctx.config as unknown as QuotesCfg;
-  const msg = interaction.message;
+  const msg = i.message;
   if (!msg) return;
   const st = await stateFor(ctx.botId, msg, cfg);
-  const botName = interaction.client.user?.username ?? 'Bot';
+  const botName = (ctx.client as any).user?.username ?? 'Bot';
 
   if (isModal) {
-    if (!interaction.isFromMessage()) return;
-    const text = interaction.fields.getTextInputValue('quote_text').trim().slice(0, 300);
+    if (!i.isFromMessage?.()) return;
+    const text = i.fields?.getTextInputValue?.('quote_text')?.trim().slice(0, 300);
     st.text = text || st.text;
-    st.author = interaction.fields.getTextInputValue('quote_author').trim().slice(0, 64);
-    await interaction.update(await cardPayload(botName, cfg, st));
+    st.author = i.fields?.getTextInputValue?.('quote_author')?.trim().slice(0, 64);
+    await i.update(await cardPayload(botName, cfg, st));
     await saveState(ctx.botId, msg.id, st);
     return;
   }
 
-  if (!interaction.isButton()) return;
-  const action = interaction.customId.slice(2);
+  if (!i.isButton?.()) return;
+  const action = i.customId?.slice(2);
   if (action === 'pos') st.pos = nextOf(ORDER.pos, st.pos);
   else if (action === 'size') st.size = nextOf(ORDER.size, st.size);
   else if (action === 'font') st.font = nextOf(ORDER.font, st.font);
   else if (action === 'reset') Object.assign(st, stateFrom(cfg, { text: st.text, author: st.author, imageUrl: st.imageUrl }));
   else if (action === 'rev') {
-    const modal = new ModalBuilder().setCustomId('q:revmodal').setTitle('Revisi Tulisan')
-      .addComponents(
-        new ActionRowBuilder<TextInputBuilder>().addComponents(
-          new TextInputBuilder().setCustomId('quote_text').setLabel('Teks kutipan')
-            .setStyle(TextInputStyle.Paragraph).setMaxLength(300).setRequired(true).setValue(st.text),
-        ),
-        new ActionRowBuilder<TextInputBuilder>().addComponents(
-          new TextInputBuilder().setCustomId('quote_author').setLabel('Sumber / penulis (opsional)')
-            .setStyle(TextInputStyle.Short).setMaxLength(64).setRequired(false).setValue(st.author),
-        ),
-      );
-    return void interaction.showModal(modal);
+    const modal = {
+      custom_id: 'q:revmodal',
+      title: 'Revisi Tulisan',
+      components: [
+        { type: 1, components: [{ type: 4, custom_id: 'quote_text', label: 'Teks kutipan', style: 2, max_length: 300, required: true, value: st.text }] },
+        { type: 1, components: [{ type: 4, custom_id: 'quote_author', label: 'Sumber / penulis (opsional)', style: 1, max_length: 64, required: false, value: st.author }] },
+      ],
+    };
+    return void i.showModal(modal);
   } else return;
 
-  await interaction.update(await cardPayload(botName, cfg, st));
+  await i.update(await cardPayload(botName, cfg, st));
   await saveState(ctx.botId, msg.id, st);
 }
 
+const timers = new Map<number, NodeJS.Timeout>();
+
 export const quotesModule: BotModule = {
   name: 'quotes',
-  intents: [GatewayIntentBits.Guilds],
+  intents: ['Guilds'],
   commands: [quoteCommand],
   onInteraction: handleInteraction,
   start(client, botId) {

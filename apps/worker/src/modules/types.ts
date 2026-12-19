@@ -1,26 +1,59 @@
 import type {
-  APIEmbed, AttachmentBuilder, Client, GatewayIntentBits, Guild, GuildMember, Interaction, ModalBuilder,
-  Message, PartialGuildMember, PartialMessage, RESTPostAPIApplicationCommandsJSONBody,
-  TextBasedChannel, User,
-} from 'discord.js';
+  APIEmbed,
+  AttachmentBuilder,
+  Client,
+  ComponentInteraction,
+  Declare,
+  GatewayIntentBits,
+  GuildMember,
+  Guild,
+  InteractionGuildMember,
+  Message,
+  Modal,
+  TextGuildChannel,
+  User,
+} from '../types/seyfert';
 import type { ModuleName } from '@platform/core';
+
+// ============================================================
+// Re-export ExtendedContext for modules that need it
+// ============================================================
+
+export type { ExtendedContext } from '../types/seyfert';
+
+// ============================================================
+// CommandContext - extends Seyfert's with our bot-specific properties
+// ============================================================
 
 export interface CommandContext {
   client: Client;
   botId: number;
   guild: Guild | null;
-  member: GuildMember | null;
+  member: GuildMember | InteractionGuildMember | null;
   user: User;
-  channel: TextBasedChannel | null;
+  channel: TextGuildChannel | null;
   config: Record<string, unknown>;
   /** Pesan pemicu untuk command prefix (dipakai mis. quote menghapus pesan peminta). */
   sourceMessage?: Message;
-  reply: (payload: string | { embeds?: APIEmbed[]; files?: AttachmentBuilder[] }) => Promise<unknown>;
+  reply: (payload: string | { content?: string; embeds?: APIEmbed[]; files?: AttachmentBuilder[]; ephemeral?: boolean }) => Promise<unknown>;
   /** Hanya tersedia untuk slash command — dipakai mis. modal tiket. */
-  showModal?: (modal: ModalBuilder) => Promise<unknown>;
+  showModal?: (modal: Modal) => Promise<unknown>;
 }
 
-export interface ModuleCtx { client: Client; botId: number; guild: Guild; config: Record<string, unknown> }
+// ============================================================
+// ModuleCtx - context for module event hooks
+// ============================================================
+
+export interface ModuleCtx {
+  client: Client;
+  botId: number;
+  guild: Guild;
+  config: Record<string, unknown>;
+}
+
+// ============================================================
+// ModuleCommand - Seyfert version (declare + run)
+// ============================================================
 
 export interface ModuleCommand {
   name: string;
@@ -31,26 +64,58 @@ export interface ModuleCommand {
   /** Balasan slash command terlihat semua orang (default ephemeral). */
   publicReply?: boolean;
   args: Array<{ name: string; type: 'user' | 'int' | 'string'; rest?: boolean }>;
-  buildSlash: () => RESTPostAPIApplicationCommandsJSONBody;
-  execute: (ctx: CommandContext, args: Record<string, unknown>) => Promise<unknown>;
+  /** Seyfert Declare decorator options */
+  declare: () => Parameters<typeof Declare>[0];
+  /** Command handler */
+  run: (ctx: CommandContext, args: Record<string, unknown>) => Promise<unknown>;
 }
+
+// ============================================================
+// BotModule - main module interface
+// ============================================================
 
 export interface BotModule {
   name: ModuleName;
-  intents: GatewayIntentBits[];
+  intents: GatewayIntentInput[];
   commands: ModuleCommand[];
   onMemberAdd?: (ctx: ModuleCtx, member: GuildMember) => Promise<void>;
-  onMemberRemove?: (ctx: ModuleCtx, member: GuildMember | PartialGuildMember) => Promise<void>;
-  onMemberUpdate?: (ctx: ModuleCtx, oldMember: GuildMember | PartialGuildMember, newMember: GuildMember) => Promise<void>;
-  onMessageDelete?: (ctx: ModuleCtx, message: Message | PartialMessage) => Promise<void>;
-  onMessageUpdate?: (ctx: ModuleCtx, oldMessage: Message | PartialMessage, newMessage: Message | PartialMessage) => Promise<void>;
+  onMemberRemove?: (ctx: ModuleCtx, member: GuildMember) => Promise<void>;
+  onMemberUpdate?: (ctx: ModuleCtx, oldMember: GuildMember, newMember: GuildMember) => Promise<void>;
+  onMessageDelete?: (ctx: ModuleCtx, message: Message) => Promise<void>;
+  onMessageUpdate?: (ctx: ModuleCtx, oldMessage: Message, newMessage: Message) => Promise<void>;
   /** Setiap pesan guild (sebelum dispatch prefix). */
   onMessage?: (ctx: ModuleCtx, message: Message) => Promise<void>;
   /** Tombol & modal (interaksi non-command). */
-  onInteraction?: (ctx: ModuleCtx, interaction: Interaction) => Promise<void>;
+  onInteraction?: (ctx: ModuleCtx, interaction: ComponentInteraction) => Promise<void>;
   /** Custom command prefix. Return true jika nama ditangani. */
   onPrefixCommand?: (ctx: CommandContext, name: string, rest: string[]) => Promise<boolean>;
   /** Dipanggil sekali setelah bot login (mis. penjadwal harian modul). */
   start?: (client: Client, botId: number) => void;
   stop?: (botId?: number) => void;
 }
+
+// ============================================================
+// Helper types for modules
+// ============================================================
+
+export type GatewayIntents = GatewayIntentInput;
+export type GatewayIntentInput = GatewayIntentBits | GatewayIntentBits[] | number | string;
+
+// ============================================================
+// Re-export commonly used types
+// ============================================================
+
+export type {
+  APIEmbed,
+  AttachmentBuilder,
+  Modal,
+  TextGuildChannel as TextBasedChannel,
+  ComponentInteraction,
+  GuildMember as Member,
+  Guild,
+  User,
+  Message,
+  InteractionGuildMember,
+  Client,
+  Declare,
+};

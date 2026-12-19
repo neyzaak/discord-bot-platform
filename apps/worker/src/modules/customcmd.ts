@@ -1,12 +1,12 @@
-import { GatewayIntentBits, type APIEmbed } from 'discord.js';
 import { renderTemplate } from '@platform/core';
 import type { BotModule, CommandContext } from './types';
+import type { APIEmbed } from 'seyfert';
 
 interface CustomEntry { name: string; response: string; embed: boolean }
 
 export const customcmdModule: BotModule = {
   name: 'customcmd',
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+  intents: ['Guilds', 'GuildMessages'],
   commands: [], // prefix-only, sesuai PRD "command teks kustom"
   async onPrefixCommand(ctx: CommandContext, name: string): Promise<boolean> {
     const list = Array.isArray(ctx.config.commands) ? (ctx.config.commands as CustomEntry[]) : [];

@@ -1,17 +1,14 @@
-import {
-  ActionRowBuilder, ButtonBuilder, ButtonStyle, GatewayIntentBits, PermissionFlagsBits,
-  SlashCommandBuilder, type APIEmbed, type GuildMember, type Interaction,
-  type Message, type TextChannel,
-} from 'discord.js';
 import { and, desc, eq, gt, sql } from 'drizzle-orm';
 import { db, botConfigs, guildMembers, logger, recordError } from '@platform/core';
-import type { BotModule, CommandContext, ModuleCommand, ModuleCtx } from './types';
+import type { BotModule, CommandContext, ModuleCommand, ModuleCtx, Member, Message } from './types';
+import { createStringOption, type CommandDeclareOptions } from 'seyfert';
+import type { APIEmbed } from 'seyfert';
 
 const ACCENT = 0x5865f2;
 const GREEN = 0x57f287;
 const RED = 0xed4245;
-const letter = (i: number): string => String.fromCharCode(65 + i); // A, B, C, D
-const fmtNum = (n: number): string => n.toLocaleString('id-ID');   // 25000 -> 25.000
+const letter = (i: number): string => String.fromCharCode(65 + i);
+const fmtNum = (n: number): string => n.toLocaleString('id-ID');
 const fmtDuration = (sec: number): string => (sec % 60 === 0 ? `${sec / 60} menit` : `${sec} detik`);
 
 interface QuizQuestion { question: string; choices: string[]; correctIndex: number; explanation: string }
@@ -23,7 +20,6 @@ interface QuizCfg {
 }
 const cfg = (c: Record<string, unknown>): QuizCfg => c as unknown as QuizCfg;
 
-/** Ambil satu soal acak langsung di Postgres — jangan tarik seluruh bank soal ke bot. */
 async function randomQuestion(botId: number, guildId: string): Promise<QuizQuestion | null> {
   const [row] = await db.select({
     q: sql<QuizQuestion | null>`(${botConfigs.data}->'quiz'->'questions')->(floor(random() * jsonb_array_length(${botConfigs.data}->'quiz'->'questions'))::int)`.as('q'),
@@ -38,19 +34,17 @@ interface QuizSession {
   channelId: string;
   starterId: string;
   questions: QuizQuestion[];
-  index: number;                // indeks soal berjalan
-  scores: Map<string, number>;  // userId -> poin sesi ini
-  names: Map<string, string>;   // userId -> tag (untuk papan skor akhir)
-  answers: Map<string, number>; // userId -> pilihan utk soal berjalan
-  message: Message | null;      // pesan soal berjalan (dihapus saat reveal)
+  index: number;
+  scores: Map<string, number>;
+  names: Map<string, string>;
+  answers: Map<string, number>;
+  message: Message | null;
   timer: NodeJS.Timeout | null;
   nextTimer: NodeJS.Timeout | null;
   stopped: boolean;
 }
 
-// ponytail: sesi in-memory — worker restart memutus kuis berjalan; persist ke Redis jika butuh survive restart
-const sessions = new Map<string, QuizSession>(); // key `${botId}:${guildId}`
-
+const sessions = new Map<string, QuizSession>();
 const sessionKey = (botId: number, guildId: string): string => `${botId}:${guildId}`;
 
 function topScores(s: QuizSession, n: number): string {
@@ -61,24 +55,29 @@ function topScores(s: QuizSession, n: number): string {
     .join('\n');
 }
 
-function questionRow(s: QuizSession, q: QuizQuestion): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    q.choices.map((_, i) => new ButtonBuilder()
-      .setCustomId(`quiz:${s.index}:${i}`)
-      .setLabel(letter(i))
-      .setStyle(ButtonStyle.Primary)),
-  );
+function questionRow(s: QuizSession, q: QuizQuestion): any {
+  return {
+    type: 1,
+    components: q.choices.map((_, i) => ({
+      type: 2,
+      custom_id: `quiz:${s.index}:${i}`,
+      label: letter(i),
+      style: 1,
+    })),
+  };
 }
 
-/** Baris tombol terkunci untuk pesan final: benar hijau, salah merah, semua disabled. */
-function lockedRow(q: QuizQuestion): ActionRowBuilder<ButtonBuilder> {
-  return new ActionRowBuilder<ButtonBuilder>().addComponents(
-    q.choices.map((_, i) => new ButtonBuilder()
-      .setCustomId(`quiz:locked:${i}`)
-      .setLabel(letter(i))
-      .setStyle(i === q.correctIndex ? ButtonStyle.Success : ButtonStyle.Danger)
-      .setDisabled(true)),
-  );
+function lockedRow(q: QuizQuestion): any {
+  return {
+    type: 1,
+    components: q.choices.map((_, i) => ({
+      type: 2,
+      custom_id: `quiz:locked:${i}`,
+      label: letter(i),
+      style: i === q.correctIndex ? 3 : 4,
+      disabled: true,
+    })),
+  };
 }
 
 async function nextQuestion(ctx: ModuleCtx, s: QuizSession): Promise<void> {
@@ -89,7 +88,7 @@ async function nextQuestion(ctx: ModuleCtx, s: QuizSession): Promise<void> {
   s.answers = new Map();
   const q = s.questions[s.index];
   const timeSec = config.timePerQuestionSec ?? 240;
-  const endsAt = Math.floor((Date.now() + timeSec * 1000) / 1000); // countdown hidup di klien Discord
+  const endsAt = Math.floor((Date.now() + timeSec * 1000) / 1000);
   const embed: APIEmbed = {
     title: config.title,
     description: [
@@ -104,10 +103,10 @@ async function nextQuestion(ctx: ModuleCtx, s: QuizSession): Promise<void> {
   };
 
   const ch = await ctx.client.channels.fetch(s.channelId).catch(() => null);
-  if (!ch?.isTextBased() || !('send' in ch)) return endQuiz(ctx, s, 'kanal tidak tersedia');
+  if (!ch || !('send' in ch)) return endQuiz(ctx, s, 'kanal tidak tersedia');
   const mention = config.mentionRoleId ? `<@&${config.mentionRoleId}>` : undefined;
-  const msg = await ch.send({ content: mention, embeds: [embed], components: [questionRow(s, q)] })
-    .catch((e) => { recordError(ctx.botId, e); return null; });
+  const msg = await (ch as any).send({ content: mention, embeds: [embed], components: [questionRow(s, q)] })
+    .catch((e: unknown) => { recordError(ctx.botId, e); return null; });
   if (!msg) return endQuiz(ctx, s, 'gagal mengirim soal');
 
   s.message = msg;
@@ -159,7 +158,6 @@ async function reveal(ctx: ModuleCtx, s: QuizSession): Promise<void> {
       .catch((e) => logger.error({ botId: ctx.botId, err: e instanceof Error ? e.message : String(e) }, 'reveal: edit GAGAL'));
   }
 
-  // 1 soal per sesi — setelah reveal, sesi dibersihkan agar !quiz start berikutnya langsung bisa jalan.
   if (s.timer) clearTimeout(s.timer);
   if (s.nextTimer) clearTimeout(s.nextTimer);
   s.stopped = true;
@@ -180,17 +178,16 @@ async function endQuiz(ctx: ModuleCtx, s: QuizSession, reason: string): Promise<
     fields: [{ name: 'Skor Akhir (top 5)', value: board || 'Tidak ada jawaban benar — coba lagi!' }],
   };
   const ch = await ctx.client.channels.fetch(s.channelId).catch(() => null);
-  if (ch?.isTextBased() && 'send' in ch) await ch.send({ embeds: [embed] }).catch(() => {});
+  if (ch && 'send' in ch) await (ch as any).send({ embeds: [embed] }).catch(() => {});
 }
 
 async function startQuiz(
-  ctx: ModuleCtx, channel: TextChannel, starter: GuildMember,
+  ctx: ModuleCtx, channel: any, starter: Member,
   reply: (s: string) => Promise<unknown>,
 ): Promise<void> {
   const key = sessionKey(ctx.botId, ctx.guild.id);
   if (sessions.has(key)) { await reply('❌ Masih ada kuis berjalan di server ini. `/quiz stop` dulu.'); return; }
 
-  // 1 soal per sesi — ambil satu soal acak dari DB, bukan seluruh bank.
   const q = await randomQuestion(ctx.botId, ctx.guild.id);
   if (!q) { await reply('❌ Belum ada soal. Tambahkan soal lewat dashboard (modul Quiz), lalu Save.'); return; }
   const questions = [q];
@@ -207,13 +204,16 @@ const quizCmd: ModuleCommand = {
   name: 'quiz',
   description: 'Kuis interaktif: start, stop, leaderboard',
   args: [{ name: 'action', type: 'string' }, { name: 'rest', type: 'string', rest: true }],
-  buildSlash: () => new SlashCommandBuilder()
-    .setName('quiz').setDescription('Kuis interaktif')
-    .addSubcommand((sc) => sc.setName('start').setDescription('Mulai kuis di channel ini'))
-    .addSubcommand((sc) => sc.setName('stop').setDescription('Hentikan kuis berjalan'))
-    .addSubcommand((sc) => sc.setName('leaderboard').setDescription('Top 10 skor kuis sepanjang masa'))
-    .toJSON(),
-  async execute(ctx: CommandContext, args: Record<string, unknown>) {
+  declare: (): any => ({
+    name: 'quiz',
+    description: 'Kuis interaktif',
+    options: [
+      { name: 'start', description: 'Mulai kuis di channel ini', type: 1 },
+      { name: 'stop', description: 'Hentikan kuis berjalan', type: 1 },
+      { name: 'leaderboard', description: 'Top 10 skor kuis sepanjang masa', type: 1 },
+    ],
+  }),
+  async run(ctx, args) {
     if (!ctx.guild || !ctx.member) return ctx.reply('❌ Command ini hanya untuk server.');
     const action = String(args.action ?? 'start').toLowerCase();
     const key = sessionKey(ctx.botId, ctx.guild.id);
@@ -221,14 +221,17 @@ const quizCmd: ModuleCommand = {
 
     if (action === 'start') {
       if (!ctx.channel || !('send' in ctx.channel)) return ctx.reply('❌ Pakai command ini di channel teks server.');
-      return startQuiz(modCtx, ctx.channel as TextChannel, ctx.member, (s) => ctx.reply(s));
+      return startQuiz(modCtx, ctx.channel, ctx.member, (s) => ctx.reply(s));
     }
 
     if (action === 'stop') {
       const s = sessions.get(key);
       if (!s) return ctx.reply('❌ Tidak ada kuis berjalan.');
-      if (s.starterId !== ctx.user.id && !ctx.member.permissions.has(PermissionFlagsBits.ManageGuild)) {
-        return ctx.reply('❌ Hanya pemandu kuis atau izin Manage Server yang bisa menghentikan.');
+      if (s.starterId !== ctx.user.id) {
+        const perms = (ctx.member as any).permissions;
+        if (!perms || typeof perms.has !== 'function' || !perms.has(0x00000020n)) {
+          return ctx.reply('❌ Hanya pemandu kuis atau izin Manage Server yang bisa menghentikan.');
+        }
       }
       await endQuiz(modCtx, s, `dihentikan oleh ${ctx.user.tag}`);
       return ctx.reply('🏁 Kuis dihentikan.');
@@ -253,17 +256,17 @@ const quizCmd: ModuleCommand = {
 
 export const quizModule: BotModule = {
   name: 'quiz',
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages],
+  intents: ['Guilds', 'GuildMessages'],
   commands: [quizCmd],
-  async onInteraction(ctx: ModuleCtx, interaction: Interaction) {
-    if (!interaction.isButton() || !interaction.channelId) return;
-    const m = interaction.customId.match(/^quiz:(\d+):(\d+)$/);
+  async onInteraction(ctx: ModuleCtx, interaction: any) {
+    if (!interaction.isButton?.() || !interaction.channelId) return;
+    const m = interaction.customId?.match(/^quiz:(\d+):(\d+)$/);
     if (!m) return;
 
     const s = sessions.get(sessionKey(ctx.botId, ctx.guild.id));
-    if (!s || s.channelId !== interaction.channelId) return; // tombol sisa sesi lama — abaikan
+    if (!s || s.channelId !== interaction.channelId) return;
     const qIdx = Number(m[1]);
-    if (qIdx !== s.index || !s.message) return; // soal sudah di-reveal / pesan sudah dihapus
+    if (qIdx !== s.index || !s.message) return;
 
     const choice = Number(m[2]);
     const q = s.questions[s.index];
@@ -277,3 +280,5 @@ export const quizModule: BotModule = {
     await interaction.reply({ content: '📩 Jawaban tercatat. Tunggu waktu habis!', ephemeral: true }).catch(() => {});
   },
 };
+
+export { sessions, sessionKey, randomQuestion, letter, fmtNum, fmtDuration };
