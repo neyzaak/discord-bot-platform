@@ -66420,7 +66420,7 @@ async function listGuilds(client) {
 var ready_default = {
   data: { name: "ready", once: true },
   async run(client) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const mods = client.mods;
     const guilds = await listGuilds(client);
     const botTag = client.me?.tag ?? client.me?.username ?? client.botData?.name ?? "bot";
@@ -66464,7 +66464,7 @@ init_runner_helpers();
 var guildCreate_default = {
   data: { name: "guildCreate", once: false },
   async run(client, guild) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const mods = client.mods;
     await upsertGuild(botId, guild);
     try {
@@ -66486,7 +66486,7 @@ init_src();
 var guildDelete_default = {
   data: { name: "guildDelete", once: false },
   async run(_client, guild) {
-    const botId = _client.botId;
+    const botId = _client.dbBotId;
     await db.delete(botGuilds).where(and(eq(botGuilds.botId, botId), eq(botGuilds.discordGuildId, guild.id))).catch((e) => logger.error({ err: e }, "hapus guild gagal"));
   }
 };
@@ -66497,7 +66497,7 @@ init_runner_helpers();
 var guildMemberAdd_default = {
   data: { name: "guildMemberAdd", once: false },
   async run(client, member) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const botRow = { id: botId };
     const mods = client.mods;
     await forModules(botRow, member.guild?.id, async (mod, config2) => {
@@ -66512,7 +66512,7 @@ init_runner_helpers();
 var guildMemberRemove_default = {
   data: { name: "guildMemberRemove", once: false },
   async run(client, member) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const botRow = { id: botId };
     const mods = client.mods;
     await forModules(botRow, member.guild?.id, async (mod, config2) => {
@@ -66527,7 +66527,7 @@ init_runner_helpers();
 var guildMemberUpdate_default = {
   data: { name: "guildMemberUpdate", once: false },
   async run(_client, _oldMember, newMember) {
-    const botId = _client.botId;
+    const botId = _client.dbBotId;
     const botRow = { id: botId };
     const mods = _client.mods;
     await forModules(botRow, newMember.guild?.id, async (mod, config2) => {
@@ -66541,7 +66541,7 @@ init_runner_helpers();
 var messageCreate_default = {
   data: { name: "messageCreate", once: false },
   async run(client, message) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const botData = client.botData;
     const botRow = { id: botId, prefix: botData.prefix };
     const mods = client.mods;
@@ -66559,7 +66559,7 @@ init_runner_helpers();
 var messageDelete_default = {
   data: { name: "messageDelete", once: false },
   async run(client, message) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const botRow = { id: botId };
     const mods = client.mods;
     await forModules(botRow, message.guild?.id, async (mod, config2) => {
@@ -66574,7 +66574,7 @@ init_runner_helpers();
 var messageUpdate_default = {
   data: { name: "messageUpdate", once: false },
   async run(_client, _oldMessage, newMessage) {
-    const botId = _client.botId;
+    const botId = _client.dbBotId;
     const botRow = { id: botId };
     const mods = _client.mods;
     await forModules(botRow, newMessage.guild?.id, async (mod, config2) => {
@@ -66624,7 +66624,7 @@ async function createBotClient(botId) {
     token: "",
     applicationId: bot.applicationId
   });
-  client.botId = botId;
+  client.dbBotId = botId;
   client.botData = bot;
   client.mods = mods;
   client.applicationId = bot.applicationId;
@@ -66664,7 +66664,7 @@ async function createBotClient(botId) {
 }
 async function handleInteraction2(client, interaction) {
   try {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const botRow = { id: botId, prefix: client.botData.prefix };
     const isChat = typeof interaction.isChatInput === "function" ? interaction.isChatInput() : interaction.type === 2;
     if (!isChat) {
@@ -66754,7 +66754,7 @@ async function handleInteraction2(client, interaction) {
       commandName: cmd2.name
     }).catch((e) => recordError(botId, e));
   } catch (e) {
-    await recordError(client.botId, e);
+    await recordError(client.dbBotId, e);
     try {
       const msg = { content: "\u274C Terjadi kesalahan saat menjalankan command.", flags: 64 };
       if (interaction.deferred || interaction.replied) await interaction.editOrReply?.(msg);
@@ -66770,7 +66770,7 @@ async function startBotClient(client, token) {
   });
 }
 async function stopBotClient(client) {
-  const botId = client.botId;
+  const botId = client.dbBotId;
   const { stopHeartbeat: stopHeartbeat2 } = await Promise.resolve().then(() => (init_runner_helpers(), runner_helpers_exports));
   stopHeartbeat2(client);
   await redis.del(BOT_STATUS_KEY(botId)).catch(() => {

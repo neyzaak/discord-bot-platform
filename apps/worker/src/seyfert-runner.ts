@@ -45,7 +45,7 @@ const EVENTS: EventDef[] = [
 ];
 
 export type BotClient = Client & {
-  botId: number;
+  dbBotId: number;
   botData: typeof bots.$inferSelect;
   mods: BotModule[];
 };
@@ -76,7 +76,7 @@ export async function createBotClient(botId: number): Promise<{ client: BotClien
     applicationId: bot.applicationId,
   });
 
-  (client as any).botId = botId;
+  (client as any).dbBotId = botId;
   client.botData = bot;
   client.mods = mods;
   (client as any).applicationId = bot.applicationId;
@@ -126,7 +126,7 @@ export async function createBotClient(botId: number): Promise<{ client: BotClien
 
 async function handleInteraction(client: BotClient, interaction: any): Promise<void> {
   try {
-    const botId = client.botId;
+    const botId = client.dbBotId as number;
     const botRow = { id: botId, prefix: client.botData.prefix } as any;
 
     // Component / modal interactions -> module onInteraction
@@ -219,7 +219,7 @@ async function handleInteraction(client: BotClient, interaction: any): Promise<v
       botId, discordGuildId: guild.id, discordUserId: user?.id ?? 'unknown', commandName: cmd.name,
     }).catch((e) => recordError(botId, e));
   } catch (e) {
-    await recordError(client.botId, e);
+    await recordError(client.dbBotId, e);
     try {
       const msg = { content: '❌ Terjadi kesalahan saat menjalankan command.', flags: 64 } as any;
       if (interaction.deferred || interaction.replied) await interaction.editOrReply?.(msg);
@@ -236,13 +236,16 @@ export async function startBotClient(client: BotClient, token: string): Promise<
 }
 
 export async function stopBotClient(client: Client): Promise<void> {
-  const botId = (client as any).botId;
+  const botId = (client as any).dbBotId as number;
   const { stopHeartbeat } = await import('./utils/runner-helpers');
 
   stopHeartbeat(client);
   await redis.del(BOT_STATUS_KEY(botId)).catch(() => {});
   await (client as any).gateway?.disconnect?.().catch(() => {});
 }
+
+
+
 
 
 

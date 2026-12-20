@@ -19,7 +19,7 @@ async function listGuilds(client: any): Promise<any[]> {
 export default {
   data: { name: 'ready', once: true },
   async run(client: any) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const mods = client.mods;
 
     const guilds = await listGuilds(client);
@@ -57,3 +57,4 @@ export default {
     startHeartbeat(botId, client);
   },
 };
+

@@ -4,7 +4,7 @@ import { upsertGuild } from '../utils/runner-helpers';
 export default {
   data: { name: 'guildCreate', once: false },
   async run(client: any, guild: any) {
-    const botId = client.botId;
+    const botId = client.dbBotId;
     const mods = client.mods;
 
     await upsertGuild(botId, guild);
@@ -20,3 +20,4 @@ export default {
     }
   },
 };
+

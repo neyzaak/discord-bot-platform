@@ -1,11 +1,11 @@
-import { recordError } from '@platform/core';
+﻿import { recordError } from '@platform/core';
 import { forModules } from '../utils/runner-helpers';
 import type { BotRow } from '../utils/runner-helpers';
 
 export default {
   data: { name: 'guildMemberUpdate', once: false },
   async run(_client: any, _oldMember: any, newMember: any) {
-    const botId = _client.botId;
+    const botId = _client.dbBotId;
     const botRow = { id: botId } as BotRow;
     const mods = _client.mods;
 
