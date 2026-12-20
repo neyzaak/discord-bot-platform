@@ -32878,11 +32878,11 @@ var init_session2 = __esm({
     init_utils();
     ({ Pool: Pool2, types: types2 } = esm_default);
     NodePgPreparedQuery = class extends PgPreparedQuery {
-      constructor(client, queryString, params, logger3, fields, name, _isResponseInArrayMode, customResultMapper) {
+      constructor(client, queryString, params, logger2, fields, name, _isResponseInArrayMode, customResultMapper) {
         super({ sql: queryString, params });
         this.client = client;
         this.params = params;
-        this.logger = logger3;
+        this.logger = logger2;
         this.fields = fields;
         this._isResponseInArrayMode = _isResponseInArrayMode;
         this.customResultMapper = customResultMapper;
@@ -33055,11 +33055,11 @@ var init_session2 = __esm({
 // node_modules/.pnpm/drizzle-orm@0.36.4_@types+pg@8.23.1_@types+react@19.3.0_pg@8.23.1_react@19.3.1/node_modules/drizzle-orm/node-postgres/driver.js
 function construct(client, config2 = {}) {
   const dialect = new PgDialect({ casing: config2.casing });
-  let logger3;
+  let logger2;
   if (config2.logger === true) {
-    logger3 = new DefaultLogger();
+    logger2 = new DefaultLogger();
   } else if (config2.logger !== false) {
-    logger3 = config2.logger;
+    logger2 = config2.logger;
   }
   let schema;
   if (config2.schema) {
@@ -33073,7 +33073,7 @@ function construct(client, config2 = {}) {
       tableNamesMap: tablesConfig.tableNamesMap
     };
   }
-  const driver = new NodePgDriver(client, dialect, { logger: logger3 });
+  const driver = new NodePgDriver(client, dialect, { logger: logger2 });
   const session = driver.createSession(schema);
   const db2 = new NodePgDatabase(dialect, session, schema);
   db2.$client = client;
@@ -36835,8 +36835,8 @@ var require_utils6 = __commonJS({
        * Initializes a new instance of the BaseHandler class.
        * @param logger The logger instance.
        */
-      constructor(logger3) {
-        this.logger = logger3;
+      constructor(logger2) {
+        this.logger = logger2;
       }
       /**
        * Filters a file path.
@@ -36897,7 +36897,7 @@ var require_utils6 = __commonJS({
       const file = isDirect(imported) && imported.default == null ? { ...imported, default: imported } : imported ?? {};
       return { imported, file };
     }
-    async function reloadEachFile(logger3, files, reloadFile, stopIfFail, noun) {
+    async function reloadEachFile(logger2, files, reloadFile, stopIfFail, noun) {
       assertReloadSupported();
       const result2 = { reloaded: [], failed: [] };
       for (const path2 of files) {
@@ -36908,7 +36908,7 @@ var require_utils6 = __commonJS({
           result2.failed.push({ path: path2, error });
           if (stopIfFail)
             break;
-          logger3.warn(`${noun[0].toUpperCase()}${noun.slice(1)} file could not be reloaded; keeping its previous ${noun}s`, path2, error);
+          logger2.warn(`${noun[0].toUpperCase()}${noun.slice(1)} file could not be reloaded; keeping its previous ${noun}s`, path2, error);
         }
       }
       if (stopIfFail && result2.failed.length) {
@@ -39216,8 +39216,8 @@ var require_conformance = __commonJS({
       get __logger__() {
         return this.cache.__logger__;
       }
-      set __logger__(logger3) {
-        this.cache.__logger__ = logger3;
+      set __logger__(logger2) {
+        this.cache.__logger__ = logger2;
       }
       nextFixtureId() {
         return `${++this.fixtureId}`.padStart(18, "0");
@@ -57789,9 +57789,9 @@ var require_handler2 = __commonJS({
       values = [];
       entryPoint = null;
       filter = (path2) => path2.endsWith(".js") || !path2.endsWith(".d.ts") && path2.endsWith(".ts");
-      constructor(logger3, client) {
-        super(logger3);
-        this.logger = logger3;
+      constructor(logger2, client) {
+        super(logger2);
+        this.logger = logger2;
         this.client = client;
       }
       async reload(resolve) {
@@ -58488,8 +58488,8 @@ var require_handler3 = __commonJS({
       modals = new collection_1.LimitedCollection({ expire: 6e4 * 10 });
       commands = [];
       filter = (path2) => path2.endsWith(".js") || !path2.endsWith(".d.ts") && path2.endsWith(".ts");
-      constructor(logger3, client) {
-        super(logger3);
+      constructor(logger2, client) {
+        super(logger2);
         this.client = client;
       }
       createMatchCallback(match) {
@@ -60291,8 +60291,8 @@ var require_workermanager = __commonJS({
       return `${workerId}:${generation}`;
     }
     var WorkerManager = class _WorkerManager extends Map {
-      static prepareSpaces(options, logger3) {
-        logger3?.info("Preparing buckets");
+      static prepareSpaces(options, logger2) {
+        logger2?.info("Preparing buckets");
         const chunks = structures_1.DynamicBucket.chunk(new Array(options.shardEnd - options.shardStart), options.shardsPerWorker);
         chunks.forEach((shards, index2) => {
           for (let i = 0; i < shards.length; i++) {
@@ -60300,7 +60300,7 @@ var require_workermanager = __commonJS({
             chunks[index2][i] = id;
           }
         });
-        logger3?.info(`${chunks.length} buckets created`);
+        logger2?.info(`${chunks.length} buckets created`);
         return chunks;
       }
       options;
@@ -66606,6 +66606,7 @@ var EVENTS = [
   messageDelete_default,
   messageUpdate_default
 ];
+var INTENTS = ["Guilds", "GuildMessages", "MessageContent", "GuildMembers"];
 function toSeyfertName(name) {
   return EVENT_NAME_MAP[name] ?? name;
 }
@@ -66628,7 +66629,7 @@ async function createBotClient(botId) {
   client.botData = bot;
   client.mods = mods;
   client.applicationId = bot.applicationId;
-  const values = client.events?.values;
+  const values = client.events.values;
   if (values && typeof values === "object") {
     for (const event of EVENTS) {
       const name = toSeyfertName(event.data.name);
@@ -66653,19 +66654,31 @@ async function createBotClient(botId) {
         __filePath: void 0
       };
     }
-    values["INTERACTION_CREATE"] = {
+    values.INTERACTION_CREATE = {
       data: { name: "INTERACTION_CREATE", once: false },
-      run: async (interaction) => handleInteraction2(client, interaction),
+      run: async (data2) => handleInteraction2(client, data2),
       fired: false,
       __filePath: void 0
     };
   }
   return { client, token };
 }
+function firstAvailableReply(interaction, body, isDeferred) {
+  if (isDeferred) {
+    return interaction.editOrReply?.(body) ?? interaction.editResponse?.(body) ?? interaction.editReply?.(body) ?? interaction.followup?.(body);
+  }
+  return interaction.editOrReply?.(body) ?? interaction.reply?.(body);
+}
+async function fetchMember(guild, userId) {
+  const members = guild.members;
+  const fetch2 = members?.fetch;
+  if (!fetch2) return null;
+  return await fetch2(userId).catch(() => null);
+}
 async function handleInteraction2(client, interaction) {
   try {
     const botId = client.dbBotId;
-    const botRow = { id: botId, prefix: client.botData.prefix };
+    const botRow = client.botData;
     const isChat = typeof interaction.isChatInput === "function" ? interaction.isChatInput() : interaction.type === 2;
     if (!isChat) {
       const guild2 = interaction.guild ?? (interaction.guildId ? await client.guilds.fetch(interaction.guildId).catch(() => null) : null);
@@ -66674,7 +66687,10 @@ async function handleInteraction2(client, interaction) {
         if (!mod2.onInteraction) continue;
         const config3 = await guildConfig(botRow, mod2.name, guild2.id);
         if (config3.enabled === false) continue;
-        await mod2.onInteraction({ client, botId, guild: guild2, config: config3 }, interaction);
+        await mod2.onInteraction(
+          { client, botId, guild: guild2, config: config3 },
+          interaction
+        );
       }
       return;
     }
@@ -66691,13 +66707,15 @@ async function handleInteraction2(client, interaction) {
     if (!mod || !cmd2) return;
     const config2 = await guildConfig(botRow, mod.name, guild.id);
     if (config2.enabled === false) {
-      return void interaction.reply?.({ content: "\u274C Modul ini dinonaktifkan di server ini.", flags: 64 }).catch(() => {
+      await interaction.reply?.({ content: "\u274C Modul ini dinonaktifkan di server ini.", flags: 64 }).catch(() => {
       });
+      return;
     }
     const userId = interaction.user?.id ?? interaction.author?.id ?? interaction.member?.id;
     if (userId && !await notRateLimited(botId, guild.id, userId, cmd2.name)) {
-      return void interaction.reply?.({ content: "\u23F3 Terlalu cepat \u2014 coba lagi beberapa detik.", flags: 64 }).catch(() => {
+      await interaction.reply?.({ content: "\u23F3 Terlalu cepat \u2014 coba lagi beberapa detik.", flags: 64 }).catch(() => {
       });
+      return;
     }
     const args = {};
     for (const a of cmd2.args) {
@@ -66713,37 +66731,33 @@ async function handleInteraction2(client, interaction) {
         args[a.name] = null;
       }
     }
-    const member = interaction.member ?? (userId ? await guild.members?.fetch?.(userId).catch(() => null) : null);
+    const member = interaction.member ?? (userId ? await fetchMember(guild, userId) : null);
     const user = interaction.user ?? interaction.author ?? member?.user;
     const ctx = {
       client,
       botId,
       guild,
-      member,
+      member: member ?? null,
       user,
       channel: interaction.channel ?? null,
       config: config2,
-      showModal: (modal) => interaction.modal ? interaction.modal(modal) : interaction.showModal?.(modal),
+      showModal: async (modal) => typeof interaction.modal === "function" ? interaction.modal(modal) : interaction.showModal?.(modal),
       reply: async (payload) => {
         const base = typeof payload === "string" ? { content: payload } : { ...payload };
         const body = { ...base, allowed_mentions: { parse: [] } };
         if (cmd2.publicReply === false || cmd2.publicReply === void 0) {
           if (body.flags === void 0 && body.ephemeral === void 0) body.flags = 64;
-        } else {
-          if (body.ephemeral === true) {
-            body.flags = 64;
-            delete body.ephemeral;
-          }
+        } else if (body.ephemeral === true) {
+          body.flags = 64;
+          delete body.ephemeral;
         }
-        if (interaction.deferred || interaction.replied) {
-          return interaction.editOrReply?.(body) ?? interaction.editResponse?.(body) ?? interaction.editReply?.(body) ?? interaction.followup?.(body);
-        }
-        return interaction.editOrReply?.(body) ?? interaction.reply?.(body);
+        return firstAvailableReply(interaction, body, !!(interaction.deferred || interaction.replied));
       }
     };
     if (cmd2.defer) {
       const flags = cmd2.publicReply ? void 0 : 64;
-      await (interaction.deferReply?.(flags) ?? interaction.deferReply?.({ flags }))?.catch?.(() => {
+      const deferred = interaction.deferReply?.(flags) ?? interaction.deferReply?.({ flags });
+      await deferred?.catch?.(() => {
       });
     }
     await cmd2.run(ctx, args);
@@ -66766,7 +66780,7 @@ async function handleInteraction2(client, interaction) {
 async function startBotClient(client, token) {
   await client.start({
     token,
-    connection: { intents: ["Guilds", "GuildMessages", "MessageContent", "GuildMembers"] }
+    connection: { intents: [...INTENTS] }
   });
 }
 async function stopBotClient(client) {
@@ -66775,8 +66789,7 @@ async function stopBotClient(client) {
   stopHeartbeat2(client);
   await redis.del(BOT_STATUS_KEY(botId)).catch(() => {
   });
-  await client.gateway?.disconnect?.().catch(() => {
-  });
+  client.gateway?.disconnectAll();
 }
 
 // apps/worker/src/index.ts
