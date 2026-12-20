@@ -1,16 +1,22 @@
 ﻿import { recordError } from '@platform/core';
 import { forModules } from '../utils/runner-helpers';
-import type { BotRow } from '../utils/runner-helpers';
+import { attachGuild, botRef } from '../utils/event-adapter';
+import type { BotClient } from '../seyfert-runner';
+import type { Guild, Member } from '../modules/types';
 
 export default {
   data: { name: 'guildMemberUpdate', once: false },
-  async run(_client: any, _oldMember: any, newMember: any) {
-    const botId = _client.dbBotId;
-    const botRow = { id: botId } as BotRow;
-    const mods = _client.mods;
+  // Seyfert hook returns [newMember, oldMember?]; runner adapts to (client, old, new).
+  async run(client: BotClient, oldMember: unknown, rawMember: unknown) {
+    const botId = client.dbBotId;
+    const member = await attachGuild(client, rawMember as { guildId?: string }).catch(() => null);
+    if (!member) return;
 
-    await forModules(botRow, newMember.guild?.id, async (mod, config) => {
-      await mod.onMemberUpdate?.({ client: newMember.client, botId, guild: newMember.guild, config }, _oldMember, newMember);
-    }, mods).catch((e) => recordError(botId, e));
+    const typedNew = member as unknown as Member;
+    const typedOld = (oldMember ?? member) as unknown as Member;
+    const guild = member.guild as unknown as Guild;
+    await forModules(botRef(client), member.guild.id, async (mod, config) => {
+      await mod.onMemberUpdate?.({ client, botId, guild, config }, typedOld, typedNew);
+    }, client.mods).catch((e) => recordError(botId, e));
   },
 };

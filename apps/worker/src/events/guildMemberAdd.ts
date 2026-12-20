@@ -1,16 +1,20 @@
 ﻿import { recordError } from '@platform/core';
 import { forModules } from '../utils/runner-helpers';
-import type { BotRow } from '../utils/runner-helpers';
+import { attachGuild, botRef } from '../utils/event-adapter';
+import type { BotClient } from '../seyfert-runner';
+import type { Guild, Member } from '../modules/types';
 
 export default {
   data: { name: 'guildMemberAdd', once: false },
-  async run(client: any, member: any) {
+  async run(client: BotClient, rawMember: unknown) {
     const botId = client.dbBotId;
-    const botRow = { id: botId } as BotRow;
-    const mods = client.mods;
+    const member = await attachGuild(client, rawMember as { guildId?: string } ).catch(() => null);
+    if (!member) return;
 
-    await forModules(botRow, member.guild?.id, async (mod, config) => {
-      await mod.onMemberAdd?.({ client: member.client, botId, guild: member.guild, config }, member);
-    }, mods).catch((e) => recordError(botId, e));
+    const typedMember = member as unknown as Member;
+    const guild = member.guild as unknown as Guild;
+    await forModules(botRef(client), member.guild.id, async (mod, config) => {
+      await mod.onMemberAdd?.({ client, botId, guild, config }, typedMember);
+    }, client.mods).catch((e) => recordError(botId, e));
   },
 };

@@ -28,7 +28,8 @@ import messageUpdateEvent from './events/messageUpdate';
 
 type EventDef = {
   data: { name: string; once?: boolean };
-  run: (...args: unknown[]) => Promise<void> | void;
+  /** Method syntax keeps this bivariant so adapters can narrow payload types. */
+  run(client: BotClient, ...args: unknown[]): Promise<void> | void;
 };
 
 /** Shape of an entry in `client.events.values` (Seyfert uses a plain object here). */

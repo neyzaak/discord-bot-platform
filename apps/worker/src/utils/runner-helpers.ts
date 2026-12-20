@@ -47,7 +47,7 @@ export async function parsePrefixArgs(cmd: BotModule['commands'][number], messag
 // Config cache: 60s TTL; cleared on config PUT via pubsub reload
 export const cfgCache = new Map<string, { v: Record<string, unknown>; exp: number }>();
 
-export async function guildConfig(bot: BotRow, moduleName: ModuleName, guildId: string): Promise<Record<string, unknown>> {
+export async function guildConfig(bot: Pick<BotRow, 'id'>, moduleName: ModuleName, guildId: string): Promise<Record<string, unknown>> {
   const key = `${bot.id}:${guildId}:${moduleName}`;
   const hit = cfgCache.get(key);
   if (hit && hit.exp > Date.now()) return hit.v;
@@ -66,7 +66,7 @@ export async function guildConfig(bot: BotRow, moduleName: ModuleName, guildId: 
 
 /** Jalankan hook modul untuk satu guild; config per modul dimuat (cache), modul nonaktif dilewati. */
 export async function forModules(
-  bot: BotRow,
+  bot: Pick<BotRow, 'id'>,
   guildId: string | null | undefined,
   fn: (mod: BotModule, config: Record<string, unknown>) => Promise<void> | undefined | void,
   mods: BotModule[]

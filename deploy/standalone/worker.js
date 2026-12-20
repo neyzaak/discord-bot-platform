@@ -66402,16 +66402,16 @@ init_runner_helpers();
 // apps/worker/src/events/ready.ts
 init_src();
 init_runner_helpers();
-init_runner_helpers();
 async function listGuilds(client) {
+  const boundary = client;
   try {
-    const v = client.cache?.guilds?.values?.();
+    const v = boundary.cache?.guilds?.values?.();
     const arr = v && typeof v.then === "function" ? await v : v;
     if (Array.isArray(arr) && arr.length) return arr;
   } catch {
   }
   try {
-    const list = await client.proxy.users("@me").guilds.get();
+    const list = await boundary.proxy.users("@me").guilds.get();
     if (Array.isArray(list)) return list.map((g) => ({ id: g.id, name: g.name }));
   } catch {
   }
@@ -66422,8 +66422,9 @@ var ready_default = {
   async run(client) {
     const botId = client.dbBotId;
     const mods = client.mods;
+    const proxy = client.proxy;
     const guilds = await listGuilds(client);
-    const botTag = client.me?.tag ?? client.me?.username ?? client.botData?.name ?? "bot";
+    const botTag = client.me?.tag ?? client.me?.username ?? client.botData.name ?? "bot";
     logger.info({ botId, bot: botTag, guilds: guilds.length, modules: mods.map((m) => m.name) }, "bot online");
     for (const g of guilds) {
       await upsertGuild(botId, g).catch(() => {
@@ -66431,14 +66432,14 @@ var ready_default = {
     }
     try {
       const commandData = mods.flatMap((m) => m.commands.map((cmd2) => cmd2.declare()));
-      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData?.applicationId;
+      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData.applicationId;
       if (appId && commandData.length) {
-        await client.proxy.applications(appId).commands.put({ body: [] }).catch(() => {
+        await proxy.applications(appId).commands.put({ body: [] }).catch(() => {
         });
         for (const g of guilds) {
           const gid = g.id ?? g;
           if (!gid) continue;
-          await client.proxy.applications(appId).guilds(gid).commands.put({ body: commandData }).catch((e) => recordError(botId, e));
+          await proxy.applications(appId).guilds(gid).commands.put({ body: commandData }).catch((e) => recordError(botId, e));
         }
         logger.info({ botId, commands: commandData.length, guilds: guilds.length }, "commands registered");
       } else {
@@ -66469,9 +66470,10 @@ var guildCreate_default = {
     await upsertGuild(botId, guild);
     try {
       const commandData = mods.flatMap((m) => m.commands.map((cmd2) => cmd2.declare()));
-      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData?.applicationId;
+      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData.applicationId;
       if (appId && commandData.length) {
-        await client.proxy.applications(appId).guilds(guild.id).commands.put({ body: commandData });
+        const proxy = client.proxy;
+        await proxy.applications(appId).guilds(guild.id).commands.put({ body: commandData });
       }
     } catch (e) {
       await recordError(botId, e);
@@ -66485,8 +66487,8 @@ init_drizzle_orm();
 init_src();
 var guildDelete_default = {
   data: { name: "guildDelete", once: false },
-  async run(_client, guild) {
-    const botId = _client.dbBotId;
+  async run(client, guild) {
+    const botId = client.dbBotId;
     await db.delete(botGuilds).where(and(eq(botGuilds.botId, botId), eq(botGuilds.discordGuildId, guild.id))).catch((e) => logger.error({ err: e }, "hapus guild gagal"));
   }
 };
@@ -66494,15 +66496,33 @@ var guildDelete_default = {
 // apps/worker/src/events/guildMemberAdd.ts
 init_src();
 init_runner_helpers();
+
+// apps/worker/src/utils/event-adapter.ts
+async function attachGuild(client, entity) {
+  const id = entity.guild?.id ?? entity.guildId;
+  if (!id) return null;
+  const guild = entity.guild ?? await client.guilds.fetch(id).catch(() => null);
+  if (!guild) return null;
+  const target = entity;
+  target.guild = guild;
+  return target;
+}
+function botRef(client) {
+  return { id: client.dbBotId };
+}
+
+// apps/worker/src/events/guildMemberAdd.ts
 var guildMemberAdd_default = {
   data: { name: "guildMemberAdd", once: false },
-  async run(client, member) {
+  async run(client, rawMember) {
     const botId = client.dbBotId;
-    const botRow = { id: botId };
-    const mods = client.mods;
-    await forModules(botRow, member.guild?.id, async (mod, config2) => {
-      await mod.onMemberAdd?.({ client: member.client, botId, guild: member.guild, config: config2 }, member);
-    }, mods).catch((e) => recordError(botId, e));
+    const member = await attachGuild(client, rawMember).catch(() => null);
+    if (!member) return;
+    const typedMember = member;
+    const guild = member.guild;
+    await forModules(botRef(client), member.guild.id, async (mod, config2) => {
+      await mod.onMemberAdd?.({ client, botId, guild, config: config2 }, typedMember);
+    }, client.mods).catch((e) => recordError(botId, e));
   }
 };
 
@@ -66511,13 +66531,15 @@ init_src();
 init_runner_helpers();
 var guildMemberRemove_default = {
   data: { name: "guildMemberRemove", once: false },
-  async run(client, member) {
+  async run(client, rawMember) {
     const botId = client.dbBotId;
-    const botRow = { id: botId };
-    const mods = client.mods;
-    await forModules(botRow, member.guild?.id, async (mod, config2) => {
-      await mod.onMemberRemove?.({ client: member.client, botId, guild: member.guild, config: config2 }, member);
-    }, mods).catch((e) => recordError(botId, e));
+    const member = await attachGuild(client, rawMember).catch(() => null);
+    if (!member) return;
+    const typedMember = member;
+    const guild = member.guild;
+    await forModules(botRef(client), member.guild.id, async (mod, config2) => {
+      await mod.onMemberRemove?.({ client, botId, guild, config: config2 }, typedMember);
+    }, client.mods).catch((e) => recordError(botId, e));
   }
 };
 
@@ -66526,13 +66548,17 @@ init_src();
 init_runner_helpers();
 var guildMemberUpdate_default = {
   data: { name: "guildMemberUpdate", once: false },
-  async run(_client, _oldMember, newMember) {
-    const botId = _client.dbBotId;
-    const botRow = { id: botId };
-    const mods = _client.mods;
-    await forModules(botRow, newMember.guild?.id, async (mod, config2) => {
-      await mod.onMemberUpdate?.({ client: newMember.client, botId, guild: newMember.guild, config: config2 }, _oldMember, newMember);
-    }, mods).catch((e) => recordError(botId, e));
+  // Seyfert hook returns [newMember, oldMember?]; runner adapts to (client, old, new).
+  async run(client, oldMember, rawMember) {
+    const botId = client.dbBotId;
+    const member = await attachGuild(client, rawMember).catch(() => null);
+    if (!member) return;
+    const typedNew = member;
+    const typedOld = oldMember ?? member;
+    const guild = member.guild;
+    await forModules(botRef(client), member.guild.id, async (mod, config2) => {
+      await mod.onMemberUpdate?.({ client, botId, guild, config: config2 }, typedOld, typedNew);
+    }, client.mods).catch((e) => recordError(botId, e));
   }
 };
 
@@ -66540,16 +66566,10 @@ var guildMemberUpdate_default = {
 init_runner_helpers();
 var messageCreate_default = {
   data: { name: "messageCreate", once: false },
-  async run(client, message) {
-    const botId = client.dbBotId;
-    const botData = client.botData;
-    const botRow = { id: botId, prefix: botData.prefix };
-    const mods = client.mods;
-    if (!message.guild || message.author?.bot) return;
-    await forModules(botRow, message.guild.id, async (mod, config2) => {
-      await mod.onMessage?.({ client: message.client, botId, guild: message.guild, config: config2 }, message);
-    }, mods);
-    await handlePrefix(botRow, message, mods);
+  async run(client, rawMessage) {
+    const message = await attachGuild(client, rawMessage).catch(() => null);
+    if (!message) return;
+    await handleMessage(client.botData, message, client.mods);
   }
 };
 
@@ -66558,13 +66578,15 @@ init_src();
 init_runner_helpers();
 var messageDelete_default = {
   data: { name: "messageDelete", once: false },
-  async run(client, message) {
+  async run(client, rawMessage) {
     const botId = client.dbBotId;
-    const botRow = { id: botId };
-    const mods = client.mods;
-    await forModules(botRow, message.guild?.id, async (mod, config2) => {
-      await mod.onMessageDelete?.({ client: message.client, botId, guild: message.guild, config: config2 }, message);
-    }, mods).catch((e) => recordError(botId, e));
+    const message = await attachGuild(client, rawMessage).catch(() => null);
+    if (!message) return;
+    const guild = message.guild;
+    const typedMessage = message;
+    await forModules(botRef(client), message.guild.id, async (mod, config2) => {
+      await mod.onMessageDelete?.({ client, botId, guild, config: config2 }, typedMessage);
+    }, client.mods).catch((e) => recordError(botId, e));
   }
 };
 
@@ -66573,13 +66595,18 @@ init_src();
 init_runner_helpers();
 var messageUpdate_default = {
   data: { name: "messageUpdate", once: false },
-  async run(_client, _oldMessage, newMessage) {
-    const botId = _client.dbBotId;
-    const botRow = { id: botId };
-    const mods = _client.mods;
-    await forModules(botRow, newMessage.guild?.id, async (mod, config2) => {
-      await mod.onMessageUpdate?.({ client: newMessage.client, botId, guild: newMessage.guild, config: config2 }, _oldMessage, newMessage);
-    }, mods).catch((e) => recordError(botId, e));
+  // Seyfert hook returns [newMessage, oldMessage?]; runner adapts to (client, old, new).
+  async run(client, oldRaw, newRaw) {
+    const botId = client.dbBotId;
+    const message = await attachGuild(client, newRaw).catch(() => null);
+    if (!message) return;
+    const previous = oldRaw ? await attachGuild(client, oldRaw).catch(() => null) : null;
+    const guild = message.guild;
+    const typedNew = message;
+    const typedOld = previous ?? message;
+    await forModules(botRef(client), message.guild.id, async (mod, config2) => {
+      await mod.onMessageUpdate?.({ client, botId, guild, config: config2 }, typedOld, typedNew);
+    }, client.mods).catch((e) => recordError(botId, e));
   }
 };
 
