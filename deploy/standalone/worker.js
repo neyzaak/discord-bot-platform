@@ -8226,11 +8226,6 @@ var init_zod = __esm({
 // packages/core/src/env.ts
 import path from "node:path";
 import { fileURLToPath } from "node:url";
-function requireEnv(...keys) {
-  for (const k of keys) {
-    if (!process.env[k]) throw new Error(`Environment variable ${k} belum diset`);
-  }
-}
 var import_dotenv, optionalUrl, Env, env;
 var init_env = __esm({
   "packages/core/src/env.ts"() {
@@ -12623,22 +12618,12 @@ var init_logger2 = __esm({
 
 // packages/core/src/crypto.ts
 import crypto from "node:crypto";
-function encryptToken(plain) {
-  const iv = crypto.randomBytes(12);
-  const cipher = crypto.createCipheriv("aes-256-gcm", key, iv);
-  const enc = Buffer.concat([cipher.update(plain, "utf8"), cipher.final()]);
-  const tag = cipher.getAuthTag();
-  return `${iv.toString("base64")}.${tag.toString("base64")}.${enc.toString("base64")}`;
-}
 function decryptToken(payload) {
   const [ivB64, tagB64, dataB64] = payload.split(".");
   if (!ivB64 || !tagB64 || !dataB64) throw new Error("payload terenkripsi tidak valid");
   const decipher = crypto.createDecipheriv("aes-256-gcm", key, Buffer.from(ivB64, "base64"));
   decipher.setAuthTag(Buffer.from(tagB64, "base64"));
   return Buffer.concat([decipher.update(Buffer.from(dataB64, "base64")), decipher.final()]).toString("utf8");
-}
-function maskToken(token) {
-  return `\u2022\u2022\u2022\u2022${token.slice(-4)}`;
 }
 var key;
 var init_crypto = __esm({
@@ -23364,28 +23349,13 @@ var init_redis = __esm({
 });
 
 // packages/core/src/schemas.ts
-function invitePermissionsBitfield(modules) {
-  let bits = 0n;
-  for (const m of modules) {
-    for (const p of moduleInvitePermissions[m] ?? []) bits |= PERMISSION_BITS[p] ?? 0n;
-  }
-  return bits.toString();
-}
-function buildInviteUrl(applicationId, modules) {
-  const q = new URLSearchParams({
-    client_id: applicationId,
-    scope: "bot applications.commands",
-    permissions: invitePermissionsBitfield(modules)
-  });
-  return `https://discord.com/oauth2/authorize?${q}`;
-}
 function sanitizeText(s) {
   return s.replaceAll("@everyone", "@\u200Beveryone").replaceAll("@here", "@\u200Bhere");
 }
 function renderTemplate(tpl, vars) {
   return sanitizeText(tpl.replace(/\{(\w+)\}/g, (_, k) => vars[k] ?? ""));
 }
-var MODULE_NAMES, snowflakeOrEmpty, welcomeConfigSchema, moderationConfigSchema, ticketsConfigSchema, loggingConfigSchema, utilitiesConfigSchema, customCmdEntry, RESERVED_COMMANDS, customcmdConfigSchema, levelingConfigSchema, economyConfigSchema, webhooksConfigSchema, quizQuestionsSchema, quizConfigSchema, quotesConfigSchema, wizzyConfigSchema, chatStreakConfigSchema, moduleSchemas, guildConfigSchema, botLevelConfigSchema, TEMPLATES, createBotSchema, updateBotSchema, PERMISSION_BITS, moduleInvitePermissions, isSnowflake;
+var MODULE_NAMES, snowflakeOrEmpty, welcomeConfigSchema, moderationConfigSchema, ticketsConfigSchema, loggingConfigSchema, utilitiesConfigSchema, customCmdEntry, RESERVED_COMMANDS, customcmdConfigSchema, levelingConfigSchema, economyConfigSchema, webhooksConfigSchema, quizQuestionsSchema, quizConfigSchema, quotesConfigSchema, wizzyConfigSchema, chatStreakConfigSchema, moduleSchemas, guildConfigSchema, botLevelConfigSchema, createBotSchema, updateBotSchema, PERMISSION_BITS;
 var init_schemas = __esm({
   "packages/core/src/schemas.ts"() {
     "use strict";
@@ -23610,12 +23580,6 @@ var init_schemas = __esm({
     botLevelConfigSchema = external_exports.object({
       modules: external_exports.array(external_exports.enum(MODULE_NAMES)).default([])
     });
-    TEMPLATES = {
-      welcome: { modules: ["welcome"] },
-      moderation: { modules: ["moderation"] },
-      starter: { modules: ["welcome", "moderation"] },
-      ktp: { modules: ["ktp"] }
-    };
     createBotSchema = external_exports.object({
       name: external_exports.string().trim().min(2).max(100),
       prefix: external_exports.string().trim().min(1).max(8).regex(/^\S+$/, "prefix tidak boleh mengandung spasi").default("!"),
@@ -23640,23 +23604,6 @@ var init_schemas = __esm({
       ManageRoles: 1n << 28n,
       ModerateMembers: 1n << 40n
     };
-    moduleInvitePermissions = {
-      welcome: ["ViewChannel", "SendMessages", "EmbedLinks", "ManageRoles"],
-      moderation: ["ViewChannel", "SendMessages", "EmbedLinks", "KickMembers", "BanMembers", "ModerateMembers", "ManageMessages", "ManageChannels"],
-      tickets: ["ViewChannel", "SendMessages", "EmbedLinks", "ManageChannels", "ManageRoles"],
-      logging: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      utilities: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      customcmd: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      leveling: ["ViewChannel", "SendMessages", "EmbedLinks", "ManageRoles"],
-      economy: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      webhooks: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      quiz: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      quotes: ["ViewChannel", "SendMessages", "EmbedLinks", "AttachFiles"],
-      ktp: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      wizzy: ["ViewChannel", "SendMessages", "EmbedLinks"],
-      chatstreak: ["ViewChannel", "SendMessages", "EmbedLinks"]
-    };
-    isSnowflake = (v) => /^\d{5,25}$/.test(v);
   }
 });
 
@@ -33430,67 +33377,6 @@ var init_errors3 = __esm({
 });
 
 // packages/core/src/index.ts
-var src_exports = {};
-__export(src_exports, {
-  BOTS_CHANNEL: () => BOTS_CHANNEL,
-  BOT_STATUS_KEY: () => BOT_STATUS_KEY,
-  MODULE_NAMES: () => MODULE_NAMES,
-  RESERVED_COMMANDS: () => RESERVED_COMMANDS,
-  TEMPLATES: () => TEMPLATES,
-  botConfigs: () => botConfigs,
-  botGuilds: () => botGuilds,
-  botLevelConfigSchema: () => botLevelConfigSchema,
-  bots: () => bots,
-  buildInviteUrl: () => buildInviteUrl,
-  chatStreakConfigSchema: () => chatStreakConfigSchema,
-  commandLogs: () => commandLogs,
-  createBotSchema: () => createBotSchema,
-  createRedis: () => createRedis,
-  customcmdConfigSchema: () => customcmdConfigSchema,
-  db: () => db,
-  decryptToken: () => decryptToken,
-  economyConfigSchema: () => economyConfigSchema,
-  encryptToken: () => encryptToken,
-  env: () => env,
-  errors: () => errors,
-  guildConfigSchema: () => guildConfigSchema,
-  guildMembers: () => guildMembers,
-  invitePermissionsBitfield: () => invitePermissionsBitfield,
-  isSnowflake: () => isSnowflake,
-  levelingConfigSchema: () => levelingConfigSchema,
-  logger: () => logger,
-  loggingConfigSchema: () => loggingConfigSchema,
-  maskToken: () => maskToken,
-  moderationConfigSchema: () => moderationConfigSchema,
-  moduleInvitePermissions: () => moduleInvitePermissions,
-  moduleSchemas: () => moduleSchemas,
-  pool: () => pool,
-  quizConfigSchema: () => quizConfigSchema,
-  quizQuestionsSchema: () => quizQuestionsSchema,
-  quotesConfigSchema: () => quotesConfigSchema,
-  recordError: () => recordError,
-  redis: () => redis,
-  renderTemplate: () => renderTemplate,
-  requireEnv: () => requireEnv,
-  sanitizeText: () => sanitizeText,
-  tickets: () => tickets,
-  ticketsConfigSchema: () => ticketsConfigSchema,
-  updateBotSchema: () => updateBotSchema,
-  users: () => users,
-  utilitiesConfigSchema: () => utilitiesConfigSchema,
-  webhooks: () => webhooks,
-  webhooksConfigSchema: () => webhooksConfigSchema,
-  welcomeConfigSchema: () => welcomeConfigSchema,
-  wizzyBattles: () => wizzyBattles,
-  wizzyBuffs: () => wizzyBuffs,
-  wizzyConfigSchema: () => wizzyConfigSchema,
-  wizzyCovenMembers: () => wizzyCovenMembers,
-  wizzyCovens: () => wizzyCovens,
-  wizzyCreatures: () => wizzyCreatures,
-  wizzyFishing: () => wizzyFishing,
-  wizzyInventory: () => wizzyInventory,
-  wizzyUsers: () => wizzyUsers
-});
 var init_src = __esm({
   "packages/core/src/index.ts"() {
     "use strict";
@@ -66511,6 +66397,218 @@ var MODULES = [
 
 // apps/worker/src/seyfert-runner.ts
 var import_seyfert6 = __toESM(require_lib4(), 1);
+init_runner_helpers();
+
+// apps/worker/src/events/ready.ts
+init_src();
+init_runner_helpers();
+init_runner_helpers();
+async function listGuilds(client) {
+  try {
+    const v = client.cache?.guilds?.values?.();
+    const arr = v && typeof v.then === "function" ? await v : v;
+    if (Array.isArray(arr) && arr.length) return arr;
+  } catch {
+  }
+  try {
+    const list = await client.proxy.users("@me").guilds.get();
+    if (Array.isArray(list)) return list.map((g) => ({ id: g.id, name: g.name }));
+  } catch {
+  }
+  return [];
+}
+var ready_default = {
+  data: { name: "ready", once: true },
+  async run(client) {
+    const botId = client.botId;
+    const mods = client.mods;
+    const guilds = await listGuilds(client);
+    const botTag = client.me?.tag ?? client.me?.username ?? client.botData?.name ?? "bot";
+    logger.info({ botId, bot: botTag, guilds: guilds.length, modules: mods.map((m) => m.name) }, "bot online");
+    for (const g of guilds) {
+      await upsertGuild(botId, g).catch(() => {
+      });
+    }
+    try {
+      const commandData = mods.flatMap((m) => m.commands.map((cmd2) => cmd2.declare()));
+      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData?.applicationId;
+      if (appId && commandData.length) {
+        await client.proxy.applications(appId).commands.put({ body: [] }).catch(() => {
+        });
+        for (const g of guilds) {
+          const gid = g.id ?? g;
+          if (!gid) continue;
+          await client.proxy.applications(appId).guilds(gid).commands.put({ body: commandData }).catch((e) => recordError(botId, e));
+        }
+        logger.info({ botId, commands: commandData.length, guilds: guilds.length }, "commands registered");
+      } else {
+        logger.warn({ botId, appId, commands: commandData.length }, "skip command registration (missing appId or no commands)");
+      }
+    } catch (e) {
+      await recordError(botId, e);
+    }
+    for (const mod of mods) {
+      try {
+        mod.start?.(client, botId);
+      } catch (e) {
+        await recordError(botId, e);
+      }
+    }
+    startHeartbeat(botId, client);
+  }
+};
+
+// apps/worker/src/events/guildCreate.ts
+init_src();
+init_runner_helpers();
+var guildCreate_default = {
+  data: { name: "guildCreate", once: false },
+  async run(client, guild) {
+    const botId = client.botId;
+    const mods = client.mods;
+    await upsertGuild(botId, guild);
+    try {
+      const commandData = mods.flatMap((m) => m.commands.map((cmd2) => cmd2.declare()));
+      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData?.applicationId;
+      if (appId && commandData.length) {
+        await client.proxy.applications(appId).guilds(guild.id).commands.put({ body: commandData });
+      }
+    } catch (e) {
+      await recordError(botId, e);
+    }
+  }
+};
+
+// apps/worker/src/events/guildDelete.ts
+init_src();
+init_drizzle_orm();
+init_src();
+var guildDelete_default = {
+  data: { name: "guildDelete", once: false },
+  async run(_client, guild) {
+    const botId = _client.botId;
+    await db.delete(botGuilds).where(and(eq(botGuilds.botId, botId), eq(botGuilds.discordGuildId, guild.id))).catch((e) => logger.error({ err: e }, "hapus guild gagal"));
+  }
+};
+
+// apps/worker/src/events/guildMemberAdd.ts
+init_src();
+init_runner_helpers();
+var guildMemberAdd_default = {
+  data: { name: "guildMemberAdd", once: false },
+  async run(client, member) {
+    const botId = client.botId;
+    const botRow = { id: botId };
+    const mods = client.mods;
+    await forModules(botRow, member.guild?.id, async (mod, config2) => {
+      await mod.onMemberAdd?.({ client: member.client, botId, guild: member.guild, config: config2 }, member);
+    }, mods).catch((e) => recordError(botId, e));
+  }
+};
+
+// apps/worker/src/events/guildMemberRemove.ts
+init_src();
+init_runner_helpers();
+var guildMemberRemove_default = {
+  data: { name: "guildMemberRemove", once: false },
+  async run(client, member) {
+    const botId = client.botId;
+    const botRow = { id: botId };
+    const mods = client.mods;
+    await forModules(botRow, member.guild?.id, async (mod, config2) => {
+      await mod.onMemberRemove?.({ client: member.client, botId, guild: member.guild, config: config2 }, member);
+    }, mods).catch((e) => recordError(botId, e));
+  }
+};
+
+// apps/worker/src/events/guildMemberUpdate.ts
+init_src();
+init_runner_helpers();
+var guildMemberUpdate_default = {
+  data: { name: "guildMemberUpdate", once: false },
+  async run(_client, _oldMember, newMember) {
+    const botId = _client.botId;
+    const botRow = { id: botId };
+    const mods = _client.mods;
+    await forModules(botRow, newMember.guild?.id, async (mod, config2) => {
+      await mod.onMemberUpdate?.({ client: newMember.client, botId, guild: newMember.guild, config: config2 }, _oldMember, newMember);
+    }, mods).catch((e) => recordError(botId, e));
+  }
+};
+
+// apps/worker/src/events/messageCreate.ts
+init_runner_helpers();
+var messageCreate_default = {
+  data: { name: "messageCreate", once: false },
+  async run(client, message) {
+    const botId = client.botId;
+    const botData = client.botData;
+    const botRow = { id: botId, prefix: botData.prefix };
+    const mods = client.mods;
+    if (!message.guild || message.author?.bot) return;
+    await forModules(botRow, message.guild.id, async (mod, config2) => {
+      await mod.onMessage?.({ client: message.client, botId, guild: message.guild, config: config2 }, message);
+    }, mods);
+    await handlePrefix(botRow, message, mods);
+  }
+};
+
+// apps/worker/src/events/messageDelete.ts
+init_src();
+init_runner_helpers();
+var messageDelete_default = {
+  data: { name: "messageDelete", once: false },
+  async run(client, message) {
+    const botId = client.botId;
+    const botRow = { id: botId };
+    const mods = client.mods;
+    await forModules(botRow, message.guild?.id, async (mod, config2) => {
+      await mod.onMessageDelete?.({ client: message.client, botId, guild: message.guild, config: config2 }, message);
+    }, mods).catch((e) => recordError(botId, e));
+  }
+};
+
+// apps/worker/src/events/messageUpdate.ts
+init_src();
+init_runner_helpers();
+var messageUpdate_default = {
+  data: { name: "messageUpdate", once: false },
+  async run(_client, _oldMessage, newMessage) {
+    const botId = _client.botId;
+    const botRow = { id: botId };
+    const mods = _client.mods;
+    await forModules(botRow, newMessage.guild?.id, async (mod, config2) => {
+      await mod.onMessageUpdate?.({ client: newMessage.client, botId, guild: newMessage.guild, config: config2 }, _oldMessage, newMessage);
+    }, mods).catch((e) => recordError(botId, e));
+  }
+};
+
+// apps/worker/src/seyfert-runner.ts
+var EVENT_NAME_MAP = {
+  ready: "BOT_READY",
+  guildCreate: "GUILD_CREATE",
+  guildDelete: "GUILD_DELETE",
+  guildMemberAdd: "GUILD_MEMBER_ADD",
+  guildMemberRemove: "GUILD_MEMBER_REMOVE",
+  guildMemberUpdate: "GUILD_MEMBER_UPDATE",
+  messageCreate: "MESSAGE_CREATE",
+  messageDelete: "MESSAGE_DELETE",
+  messageUpdate: "MESSAGE_UPDATE"
+};
+var EVENTS = [
+  ready_default,
+  guildCreate_default,
+  guildDelete_default,
+  guildMemberAdd_default,
+  guildMemberRemove_default,
+  guildMemberUpdate_default,
+  messageCreate_default,
+  messageDelete_default,
+  messageUpdate_default
+];
+function toSeyfertName(name) {
+  return EVENT_NAME_MAP[name] ?? name;
+}
 async function createBotClient(botId) {
   const [bot] = await db.select().from(bots).where(and(eq(bots.id, botId), eq(bots.status, "running")));
   if (!bot) throw new Error(`bot ${botId} tidak ditemukan atau sedang dijeda`);
@@ -66518,23 +66616,166 @@ async function createBotClient(botId) {
   const [cfgRow] = await db.select().from(botConfigs).where(and(eq(botConfigs.botId, bot.id), eq(botConfigs.discordGuildId, "")));
   const enabled = botLevelConfigSchema.parse(cfgRow?.data ?? {}).modules;
   const mods = MODULES.filter((m) => enabled.includes(m.name));
-  const client = new import_seyfert6.Client({});
+  const client = new import_seyfert6.Client();
+  client.getRC = async () => ({
+    locations: { base: process.cwd(), output: process.cwd() },
+    debug: false,
+    intents: 0,
+    token: "",
+    applicationId: bot.applicationId
+  });
   client.botId = botId;
   client.botData = bot;
   client.mods = mods;
-  return client;
+  client.applicationId = bot.applicationId;
+  const values = client.events?.values;
+  if (values && typeof values === "object") {
+    for (const event of EVENTS) {
+      const name = toSeyfertName(event.data.name);
+      const original = event.data.name;
+      values[name] = {
+        data: { name, once: !!event.data.once },
+        // Seyfert gateway events call run(hookData, client, shardId)
+        run: (...args) => {
+          const [data2] = args;
+          if (original === "ready") return event.run(client);
+          if (original === "guildMemberUpdate") {
+            const [newMember, oldMember] = Array.isArray(data2) ? data2 : [data2, null];
+            return event.run(client, oldMember, newMember);
+          }
+          if (original === "messageUpdate") {
+            const [newMessage, oldMessage] = Array.isArray(data2) ? data2 : [data2, null];
+            return event.run(client, oldMessage, newMessage);
+          }
+          return event.run(client, data2);
+        },
+        fired: false,
+        __filePath: void 0
+      };
+    }
+    values["INTERACTION_CREATE"] = {
+      data: { name: "INTERACTION_CREATE", once: false },
+      run: async (interaction) => handleInteraction2(client, interaction),
+      fired: false,
+      __filePath: void 0
+    };
+  }
+  return { client, token };
+}
+async function handleInteraction2(client, interaction) {
+  try {
+    const botId = client.botId;
+    const botRow = { id: botId, prefix: client.botData.prefix };
+    const isChat = typeof interaction.isChatInput === "function" ? interaction.isChatInput() : interaction.type === 2;
+    if (!isChat) {
+      const guild2 = interaction.guild ?? (interaction.guildId ? await client.guilds.fetch(interaction.guildId).catch(() => null) : null);
+      if (!guild2) return;
+      for (const mod2 of client.mods) {
+        if (!mod2.onInteraction) continue;
+        const config3 = await guildConfig(botRow, mod2.name, guild2.id);
+        if (config3.enabled === false) continue;
+        await mod2.onInteraction({ client, botId, guild: guild2, config: config3 }, interaction);
+      }
+      return;
+    }
+    if (!interaction.guildId) {
+      await interaction.reply?.({ content: "\u274C Hanya di server.", flags: 64 }).catch(() => {
+      });
+      return;
+    }
+    const guild = interaction.guild ?? await client.guilds.fetch(interaction.guildId).catch(() => null);
+    if (!guild) return;
+    const commandName = interaction.commandName ?? interaction.data?.name;
+    const mod = client.mods.find((m) => m.commands.some((c) => c.name === commandName));
+    const cmd2 = mod?.commands.find((c) => c.name === commandName);
+    if (!mod || !cmd2) return;
+    const config2 = await guildConfig(botRow, mod.name, guild.id);
+    if (config2.enabled === false) {
+      return void interaction.reply?.({ content: "\u274C Modul ini dinonaktifkan di server ini.", flags: 64 }).catch(() => {
+      });
+    }
+    const userId = interaction.user?.id ?? interaction.author?.id ?? interaction.member?.id;
+    if (userId && !await notRateLimited(botId, guild.id, userId, cmd2.name)) {
+      return void interaction.reply?.({ content: "\u23F3 Terlalu cepat \u2014 coba lagi beberapa detik.", flags: 64 }).catch(() => {
+      });
+    }
+    const args = {};
+    for (const a of cmd2.args) {
+      try {
+        if (a.type === "user") {
+          args[a.name] = interaction.options?.getMember?.(a.name) ?? interaction.options?.getUser?.(a.name) ?? null;
+        } else if (a.type === "int") {
+          args[a.name] = interaction.options?.getInteger?.(a.name) ?? interaction.options?.getNumber?.(a.name) ?? null;
+        } else {
+          args[a.name] = interaction.options?.getString?.(a.name) ?? "";
+        }
+      } catch {
+        args[a.name] = null;
+      }
+    }
+    const member = interaction.member ?? (userId ? await guild.members?.fetch?.(userId).catch(() => null) : null);
+    const user = interaction.user ?? interaction.author ?? member?.user;
+    const ctx = {
+      client,
+      botId,
+      guild,
+      member,
+      user,
+      channel: interaction.channel ?? null,
+      config: config2,
+      showModal: (modal) => interaction.modal ? interaction.modal(modal) : interaction.showModal?.(modal),
+      reply: async (payload) => {
+        const base = typeof payload === "string" ? { content: payload } : { ...payload };
+        const body = { ...base, allowed_mentions: { parse: [] } };
+        if (cmd2.publicReply === false || cmd2.publicReply === void 0) {
+          if (body.flags === void 0 && body.ephemeral === void 0) body.flags = 64;
+        } else {
+          if (body.ephemeral === true) {
+            body.flags = 64;
+            delete body.ephemeral;
+          }
+        }
+        if (interaction.deferred || interaction.replied) {
+          return interaction.editOrReply?.(body) ?? interaction.editResponse?.(body) ?? interaction.editReply?.(body) ?? interaction.followup?.(body);
+        }
+        return interaction.editOrReply?.(body) ?? interaction.reply?.(body);
+      }
+    };
+    if (cmd2.defer) {
+      const flags = cmd2.publicReply ? void 0 : 64;
+      await (interaction.deferReply?.(flags) ?? interaction.deferReply?.({ flags }))?.catch?.(() => {
+      });
+    }
+    await cmd2.run(ctx, args);
+    await db.insert(commandLogs).values({
+      botId,
+      discordGuildId: guild.id,
+      discordUserId: user?.id ?? "unknown",
+      commandName: cmd2.name
+    }).catch((e) => recordError(botId, e));
+  } catch (e) {
+    await recordError(client.botId, e);
+    try {
+      const msg = { content: "\u274C Terjadi kesalahan saat menjalankan command.", flags: 64 };
+      if (interaction.deferred || interaction.replied) await interaction.editOrReply?.(msg);
+      else await interaction.reply?.(msg);
+    } catch {
+    }
+  }
 }
 async function startBotClient(client, token) {
-  await client.start({ token, connection: { intents: ["Guilds", "GuildMessages", "MessageContent", "GuildMembers"] } });
+  await client.start({
+    token,
+    connection: { intents: ["Guilds", "GuildMessages", "MessageContent", "GuildMembers"] }
+  });
 }
 async function stopBotClient(client) {
   const botId = client.botId;
   const { stopHeartbeat: stopHeartbeat2 } = await Promise.resolve().then(() => (init_runner_helpers(), runner_helpers_exports));
-  const { redis: redis2 } = await Promise.resolve().then(() => (init_src(), src_exports));
   stopHeartbeat2(client);
-  await redis2.del(BOT_STATUS_KEY(botId)).catch(() => {
+  await redis.del(BOT_STATUS_KEY(botId)).catch(() => {
   });
-  await client.close().catch(() => {
+  await client.gateway?.disconnect?.().catch(() => {
   });
 }
 
@@ -66543,8 +66784,7 @@ var clients = /* @__PURE__ */ new Map();
 var attempts = /* @__PURE__ */ new Map();
 async function startBot(botId) {
   await stopBot(botId);
-  const client = await createBotClient(botId);
-  const token = client.botData.tokenEncrypted;
+  const { client, token } = await createBotClient(botId);
   clients.set(botId, client);
   try {
     logger.info({ botId }, "startBot: panggil runner.start");

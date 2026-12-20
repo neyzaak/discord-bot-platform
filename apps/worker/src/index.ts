@@ -1,19 +1,17 @@
-import { createServer } from 'node:http';
+﻿import { createServer } from 'node:http';
 import { eq } from 'drizzle-orm';
 import {
   BOTS_CHANNEL, bots, createRedis, db, env, logger, recordError,
 } from '@platform/core';
-import { createBotClient, startBotClient, stopBotClient } from './seyfert-runner';
-import { Client } from 'seyfert';
+import { createBotClient, startBotClient, stopBotClient, type BotClient } from './seyfert-runner';
 
 // ponytail: satu proses worker untuk semua bot; sharding/multi-proses jika jumlah bot ribuan
-const clients = new Map<number, Client>();
+const clients = new Map<number, BotClient>();
 const attempts = new Map<number, number>();
 
 async function startBot(botId: number): Promise<void> {
   await stopBot(botId);
-  const client = await createBotClient(botId);
-  const token = (client as any).botData.tokenEncrypted;
+  const { client, token } = await createBotClient(botId);
   clients.set(botId, client);
   try {
     logger.info({ botId }, 'startBot: panggil runner.start');

@@ -1,4 +1,4 @@
-import { recordError } from '@platform/core';
+﻿import { recordError } from '@platform/core';
 import { upsertGuild } from '../utils/runner-helpers';
 
 export default {
@@ -9,9 +9,12 @@ export default {
 
     await upsertGuild(botId, guild);
 
-    const commandData = mods.flatMap((m: any) => m.commands.map((cmd: any) => cmd.declare()));
     try {
-      await client.uploadCommands({ guildId: guild.id, cachePath: `./commands-cache-${botId}-${guild.id}.json` });
+      const commandData = mods.flatMap((m: any) => m.commands.map((cmd: any) => cmd.declare()));
+      const appId = client.applicationId ?? client.me?.application?.id ?? client.botData?.applicationId;
+      if (appId && commandData.length) {
+        await client.proxy.applications(appId).guilds(guild.id).commands.put({ body: commandData });
+      }
     } catch (e) {
       await recordError(botId, e);
     }
