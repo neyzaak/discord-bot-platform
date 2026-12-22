@@ -79,6 +79,7 @@ docker compose up -d          # Postgres + Redis
 pnpm install
 cp .env.example .env          # isi DISCORD_CLIENT_ID/SECRET + secret
 pnpm db:push
+pnpm db:secure                # Supabase: aktifkan RLS + cabut akses anon/authenticated
 pnpm check                    # validasi schema/config
 pnpm dev                      # web :3000, api :4001, worker
 ```
@@ -89,6 +90,7 @@ pnpm dev                      # web :3000, api :4001, worker
 cp .env.example .env
 docker compose -f docker-compose.prod.yml up -d --build
 docker compose -f docker-compose.prod.yml run --rm worker pnpm --filter @platform/core db:push
+docker compose -f docker-compose.prod.yml run --rm worker pnpm --filter @platform/core db:secure
 ```
 
 Buka `http://localhost:3000`, login dengan Discord, buat bot, tempel token, aktifkan modul. Worker akan menyalakan bot secara otomatis.
@@ -113,6 +115,7 @@ Generate secret: `openssl rand -hex 32`.
 ## Keamanan
 
 - Token bot dienkripsi AES-256-GCM sebelum masuk database; API hanya mengembalikan 4 karakter terakhir. Token tidak pernah ditampilkan penuh.
+- Di Supabase, RLS diaktifkan di semua tabel `public` dan akses `anon`/`authenticated` dicabut (`pnpm db:secure`; jalankan lagi setelah `db:push`). Backend memakai koneksi Postgres role `postgres` (pemilik tabel), jadi tidak terpengaruh dan tidak memakai Supabase REST/anon key.
 - `.env` di-ignore dan tidak boleh masuk repo.
 - Login dashboard lewat OAuth2 Discord; sesi ditandatangani `SESSION_SECRET`.
 - Rate limit di API dan command worker.
@@ -125,6 +128,7 @@ pnpm dev            # semua app (parallel)
 pnpm build          # build semua paket
 pnpm typecheck      # tsc semua paket
 pnpm db:push        # push schema Drizzle
+pnpm db:secure      # Supabase: RLS semua tabel public + cabut akses anon/authenticated
 pnpm check          # cek schema & config
 ```
 

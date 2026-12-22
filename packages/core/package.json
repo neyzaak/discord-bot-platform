@@ -9,6 +9,7 @@
   "scripts": {
     "check": "tsx src/check.ts",
     "db:push": "drizzle-kit push",
+    "db:secure": "tsx src/secure-rls.ts",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {

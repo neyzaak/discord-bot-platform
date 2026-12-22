@@ -6,6 +6,7 @@
     "build": "pnpm -r run build",
     "typecheck": "pnpm -r run typecheck",
     "db:push": "pnpm --filter @platform/core db:push",
+    "db:secure": "pnpm --filter @platform/core db:secure",
     "check": "pnpm --filter @platform/core check",
     "build:api": "node scripts/build-api.mjs",
     "build:worker": "node scripts/build-worker.mjs"
